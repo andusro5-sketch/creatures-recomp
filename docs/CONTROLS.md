@@ -1,0 +1,20 @@
+# Controls
+
+| | Controller | Keyboard |
+|---|---|---|
+| Move | D-pad, left stick | A / D, Left / Right |
+| Jump (joystick up) | A / Cross, and up on the D-pad or stick | W, Up |
+| Shoot (fire) | X / Square, B / Circle | Space, Ctrl |
+| Start, confirm on the game's screens | A / Cross | Enter, Space |
+| The game's own pause (RUN/STOP) | Back / Select | P |
+| The port's pause menu | Start | Esc |
+| Fullscreen | | F11, Alt+Enter |
+| SID 6581 / 8580 | | F10 |
+| Problem report (saves the machine state) | | F12 |
+
+Up on the stick or D-pad jumps as on the original joystick. Set `up_jumps = 0` in `creatures.ini` (or "UP ON STICK
+JUMPS" in the pause menu) to jump only with the jump button.
+
+All bindings are in `creatures.ini`: `[keyboard]` takes SDL key names, `[controller]` takes SDL button names
+(`a b x y back start leftshoulder rightshoulder dpup dpdown dpleft dpright lt rt`, and also `Cross Circle Square
+Triangle LB RB LT RT`). Several per action, separated by commas.

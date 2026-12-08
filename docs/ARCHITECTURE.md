@@ -1,0 +1,120 @@
+# How the port works
+
+## Runtime
+The game runs on a cycle-exact C64 core (`src/c64/machine.c`, shared with the Flimbo's Quest port). Every CPU bus
+access takes one cycle, including the 6510's dummy accesses. Devices are clocked every cycle, interrupts are sampled
+as on the real chip, and the CIA timers follow the pipeline measured by Wolfgang Lorenz's test programs. The VIC-II
+halts the CPU during badlines and sprite fetches. The 6510 I/O port and a cassette deck are modelled too. A
+line-based renderer draws the screen.
+
+## No Commodore ROMs
+Creatures leans on the KERNAL more than most games, so the core has a KERNAL *area* ($E000-$FFFF, visible while the
+6510 port's HIRAM bit is set) that the port fills itself (`src/assets/kernal.c`):
+
+- **As code, run by the interpreter like the real ROM:** the IRQ/BRK entry at `$FF48` (save registers, `JMP ($0314)`
+  or `($0316)`), the exit at `$EA7E`/`$EA81` (acknowledge CIA 1, restore registers, `RTI`), the NMI entry `$FE43` and
+  exit `$FEBC`/`$FEC1`, the hardware vectors, and the table of default vectors at `$FD30`. These are the documented
+  entry points doing the documented thing, written as the plainest 6502 code for it. They make the same bus cycles
+  as the C64's own, so raster timing is unchanged. The game runs with the KERNAL banked in (`$01 = $36`) and ends its
+  raster interrupts with `JMP $EA7E`.
+- **As native routines:** the longer routines used once during the boot: clear screen (`$E544`), `IOINIT` (`$FDA3`),
+  `CINT` (`$FF5B`), BASIC's vector and RAM set-up (`$E453`, `$E3BF`), the default IRQ (`$EA31`) and NMI (`$FE47`).
+  Each checks that the KERNAL is banked in and otherwise steps aside, because once the game runs with `$01 = $35`
+  the same addresses are its own RAM code.
+- Executing anything else in the KERNAL area is a trap ("KERNAL routine not provided").
+
+The VIC-II sees the character ROM at `$1000-$1FFF` of banks 0 and 2. The game never shows anything from there, but
+side A's loading picture is PETSCII art, so that one screen needs a `chargen` image from the player (optional).
+
+## The cassette
+**Side A** begins with a standard KERNAL file, `FLUFFY THANGS`, which loads over the KERNAL's vectors
+(`$029F-$033B`). When the KERNAL's load ends it restores the IRQ vector from `$029F`, which the load has replaced,
+so the next timer interrupt enters the boot at `$02A6`. Extraction starts there with the state the KERNAL leaves.
+From then on everything is the tape's own code:
+
+1. a first stage decrypts itself (`$0350-$03FB`, keyed by `$02EE`) and reads the next part with its own pulse
+   loader, then loads over the stack so that an `RTS` starts it;
+2. a zero-page stage decrypts more code using CIA 2 timer NMIs (the result depends on the exact cycle of the NMI, so
+   it only decrypts on a cycle-exact machine), checks that the RAM under the KERNAL is not all one value (the RAM
+   starts with the usual power-on pattern of 64-byte blocks of `$00`/`$FF`), and loads Cyberload's last stage to
+   `$C000`;
+3. that stage puts up the loading picture and loads the game under IRQ, then resets the machine through the KERNAL
+   (`$01A0`) and starts it at `$080B`. A decruncher unpacks it, briefly with the KERNAL banked in.
+
+The game then shows "REWIND SIDE B AND PRESS PLAY" and enters its own loader: **`$14D3` with X = file number**
+(also in `$12A2`). The loader searches side B for the file by its name byte and loads it under IRQ (`$48EC`, CIA 1
+FLAG) while the loading screen animates. When the file is in, the game continues at `$1566`. Side B holds 11 files:
+
+| File | Name byte | Load | Contents (as seen in testing) |
+|---|---|---|---|
+| 0 | `T` | `$5800-$69FF` | title, attract mode |
+| 1 | `1` | `$5800-$ABFF` | world 1 (Lilly Lakes) |
+| 2 | `2` | `$8700-$ABFF` | the witch's potion shop |
+| 3, 4, 6, 9 | `3`, `4`, `6`, `9` | `$5800-$ABFF` | further worlds and torture screens |
+| 5, 8 | `5`, `8` | `$8700-$99FF` | small between-world files |
+| 7 | `7` | `$5800-$ABFF` | world 3 (Gruesome Graveyard) |
+| 10 | `C` | `$5800-$8CFF` | the last file |
+
+`tape_extract` (`src/assets/tape.c`) plays side A until the game first reaches `$14D3`, keeps that machine, then
+runs the original loader on side B from that state for each file and records every byte it writes, plus the
+registers, stack pointer, colour RAM, VIC, SID and CIA set-up at `$1566`. The result is `creatures_tape.bin`.
+
+## Native cassette loader
+`$14D3` is a native hook (`src/game/boot_tape.c`). It applies exactly what the original loader writes for file X,
+instantly, and continues at `$1566`. The CIA set-up is applied too, but not the free-running counters and
+time-of-day clocks: they only measure elapsed time, and a native load takes none. `tests/lockstep_tape.c` checks
+this against the original loader playing the real tape, for every file: identical RAM, colour RAM, VIC, SID,
+registers and CIA set-up. Everything else, including the code that picks the next file and the code that runs after
+each load, is the original program.
+
+## Recompiled code (static recompiler)
+**Not in the public repository.** `src/game/recomp_gen.c` is the game's own code, translated, so it is generated
+locally from your own copy (commands below) and ignored by git. Without it the build uses `recomp_none.c` and the
+game runs on the cycle-exact 6502 core with identical results, far faster than real time. Release builds do not
+need it.
+
+`tools/recomp.py` translates the game's 6502 code into C: every known instruction becomes a labelled C block that
+performs exactly the bus cycles the 6502 performs (fetches, dummy accesses, reads, writes, the double write of
+read-modify-write), through the same machine functions the core uses.
+
+Safety rules:
+- Each instruction checks its opcode byte (for self-modified code and level code loaded at the same address).
+- Operands are read from memory when executed.
+- Branch, JSR and JMP targets must match. If the game rewrote one, the instruction is executed with the operand
+  found in memory.
+- JSR keeps the real return address on the C64 stack, and stack tricks hand control back to the emulator.
+- Code at `$E000-$FFFF` hands over to the emulator while the KERNAL area is banked in.
+- Unknown code is emulated.
+- `-verify` replays every native chunk on the emulator and compares the whole machine.
+
+Two fixes came from this port: the core resets its per-instruction cycle count before a native routine (after an
+interrupt it used to sample the interrupt line from the interrupt's own cycles), and an untaken branch continues at
+the next instruction rather than at the next label in the text, which can belong to a different level's code at an
+overlapping address.
+
+Collect coverage and code images of many situations, generate, and check:
+
+    MODE=cov OUT=cov tools/identity_check.sh build/creatures-headless creatures_tape.bin 4
+    python3 tools/recomp.py src/game/recomp_gen.c cov/world1_1.img cov/world1_1.cov cov/world1_2.img ...
+    cmake --build build
+    OUT=check tools/identity_check.sh build/creatures-headless creatures_tape.bin 4
+
+The check runs each situation twice, once pure 6502 and once recompiled, and compares the whole 64K RAM afterwards.
+The situations are the title and high scores, the first world with several random players, long games with unlimited
+lives, game over, the game's own pause, the third world and the last file. Every line must say `0 diff`. With the
+coverage above, 99.5-100% of executed instructions run natively. `-file N` (start from side B file N) reaches some
+later files for testing, but not all of them: some expect what the files before them left in memory.
+
+## Input
+The game reads the joystick in several places. The runtime picks the input context from the address of the reading
+instruction (`src/game/hostio.c`): `$11AF` is the player's control (jump = up), and everything else is a screen read
+(fire, left/right). RUN/STOP, the game's pause, is read at `$2639`. See `docs/CONTROLS.md`.
+
+## Extras and the game's memory
+- Lives: `$B7BF` (4 at a new game, `$18A3`; one less per life, `$1CA0`/`$E76E`; game over below 0). Unlimited lives
+  gives a lost life back before the next frame.
+- Today's top heroes: eight 4-digit scores at `$FAF3`, then eight 4-letter names at `$FB17`. They're kept in
+  `creatures_save.txt` when they change, checked on the way back in, and put into memory at start.
+
+## Sound
+SID register writes are recorded with their exact CPU cycle and replayed into reSID once per frame.

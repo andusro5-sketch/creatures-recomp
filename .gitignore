@@ -1,0 +1,30 @@
+# Build output
+build/
+out/
+*.o
+*.obj
+
+# NEVER commit game data. The port extracts it from the player's own copy.
+*.d64
+*.D64
+*.t64
+*.tap
+*.TAP
+*.prg
+*.PRG
+*.sid
+*.crt
+*.g64
+*.zip
+*.bin
+*.ppm
+*.img
+*.cov
+__pycache__/
+creatures.ini
+creatures_save.txt
+creatures_tape.bin
+creatures_loader.bin
+identity_out/
+# the game's own code, translated from your copy: never publish
+src/game/recomp_gen.c
