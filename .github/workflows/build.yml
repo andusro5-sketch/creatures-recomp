@@ -5,6 +5,8 @@ on:
     branches: [main]
     tags: ['v*']
   pull_request:
+  release:            # publishing a release on GitHub (which makes its tag) builds and attaches the files too
+    types: [published]
 
 permissions:
   contents: write   # lets the Release step attach the zip to a tagged release
