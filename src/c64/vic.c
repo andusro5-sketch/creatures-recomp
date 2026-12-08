@@ -100,9 +100,10 @@ void vic_end_of_line(int raster) {
         u8 col = v[0x27 + s] & 15;
         u32 data = (vram(bank, ptr + spr[s].row * 3) << 16) | (vram(bank, ptr + spr[s].row * 3 + 1) << 8) | vram(bank, ptr + spr[s].row * 3 + 2);
         if (vic_wide) {
-            /* the game computes x as a 9-bit two's complement value: 368..511 are left of the screen */
+            /* where the game layer knows an object's real x, it is used while the register holds that value;
+             * otherwise 488..511 (up to a sprite's width) are just left of the screen and the rest to the right */
             if (sx == vic_spr_xreg[s]) sx = vic_spr_xfull[s];
-            else if (sx >= 368) sx -= 512;
+            else if (sx >= 488) sx -= 512;
             /* an object reaching past either end of the level (into side columns with nothing in them) is not
              * drawn at all: the original never shows it, and cut off at the level's edge it looks like debris */
             int cut = 0;

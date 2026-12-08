@@ -18,6 +18,14 @@ level on every frame. The core records the shift (`machine_vsp_chars`) and the r
 (`tests/test_vsp.c`). The CPU's timing is unchanged: the badline started mid-line does not stall it in this core,
 as before.
 
+The write has to land on the same cycle every frame, and the game makes sure of that with a stable-raster trick:
+a second raster interrupt on line `$30` while it waits in NOPs, then `LDA $D012 / CMP #$30 / BEQ` at `$239E` to
+cancel the last cycle of jitter, then a NOP slide entered at `$1808 + $0F/2`. That only works if the raster
+interrupt is raised in the line's second cycle (the third on line 0). The core raised it one cycle earlier, and
+the write wandered by a cycle, so the screen jumped back and forth by a character on 741 of 1539 frames in a test
+walk. With the corrected timing the write cycle is fixed for each scroll value and the scroll moves without a
+single jump. The game itself is the check here: it was written to be steady on a real C64.
+
 ## Widescreen
 The playfield is a window onto the level, so the columns either side of it can be drawn from the level the way the
 game draws its new columns (`$2718-$28A0`; `src/game/widescreen.c`):
@@ -32,8 +40,14 @@ game draws its new columns (`$2718-$28A0`; `src/game/widescreen.c`):
 Which level column is in screen column 0 is found by matching the screen as shown (with the VSP shift) against
 the level, near last frame's answer. If nothing matches (title, "get ready", the shop, between levels) the sides
 stay border, as they do before the level's first column. In 38-column mode the game never finishes columns 38
-and 39 behind the border, so from column 38 on the picture comes from the map. Objects (sprites) are drawn only
-where the original shows them; the game parks those outside the 4:3 window.
+and 39 behind the border, so from column 38 on the picture comes from the map. Objects keep their sprite x as a 9-bit screen position, moved one pixel left per scroll step (`$1D51`).
+On a 4:3 screen, objects to the right (x 344 and up, behind the border) and objects wrapped past the left
+edge (x near 511) are both hidden, so the 9-bit value does not say which side an object is on. The multiplexer
+writes each object's x in three bands (`$C02A`, `$C07E`, `$C0CD`: `STA $D006,Y` after `$D010`). Each write is
+followed back to its object (band × 5 + Y/2) and placed on the side it came from: the value closest to where that
+object was last frame, and a new object goes to the right unless it is within a sprite's width left of the
+screen. Objects appear where the game creates them, so one that the game only creates as it reaches the old right
+edge still appears there.
 
 ## No Commodore ROMs
 Creatures leans on the KERNAL more than most games, so the core has a KERNAL *area* ($E000-$FFFF, visible while the

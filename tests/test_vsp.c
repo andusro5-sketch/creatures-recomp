@@ -37,6 +37,16 @@ int main(void) {
     for (int r = 0; r < 60; r++) vic_end_of_line(r);           /* rows up to the first character row */
     int y = 51 - VIC_FB_FIRST_LINE, lit0 = vic_fb[y][VIC_FB_X0], lit16 = vic_fb[y][VIC_FB_X0 + 16 * 8];
     CHECK(lit0 == 1 && lit16 == 0);                            /* cell 16 is shown in column 0 */
+    /* raster interrupt timing: raised in line_cycle 1 of the line (2 of line 0), which Creatures' stable-raster code
+     * needs to cancel its jitter */
+    machine_reset(); bus_write(0, 0x2F); bus_write(1, 0x35);
+    M.vic[0x1A] = 1; bus_write(0xD012, 0x30); M.vic[0x11] = 0x1B;
+    M.raster = 0x2F; M.line_cycle = PAL_CYCLES_PER_LINE - 1; M.vic_irr = 0;
+    machine_tick(); CHECK(M.raster == 0x30 && M.line_cycle == 0 && !(M.vic_irr & 1));
+    machine_tick(); CHECK(M.line_cycle == 1 && (M.vic_irr & 1));
+    bus_write(0xD012, 0x00); M.raster = PAL_LINES - 1; M.line_cycle = PAL_CYCLES_PER_LINE - 1; M.vic_irr = 0;
+    machine_tick(); machine_tick(); CHECK(M.raster == 0 && M.line_cycle == 1 && !(M.vic_irr & 1));
+    machine_tick(); CHECK(M.line_cycle == 2 && (M.vic_irr & 1));
     printf("%d failures\n", fails);
     return fails != 0;
 }
