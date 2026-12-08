@@ -18,6 +18,23 @@ level on every frame. The core records the shift (`machine_vsp_chars`) and the r
 (`tests/test_vsp.c`). The CPU's timing is unchanged: the badline started mid-line does not stall it in this core,
 as before.
 
+## Widescreen
+The playfield is a window onto the level, so the columns either side of it can be drawn from the level the way the
+game draws its new columns (`$2718-$28A0`; `src/game/widescreen.c`):
+
+- **Level map:** 6 rows of tile numbers, row k at the address in `$8709 + 2k` (192 bytes per row), `$8B95`
+  columns. A column whose entry in row 0 has bit 7 set is a trigger (enemy waves, colours). It takes no room on
+  screen, so screen columns follow the other columns.
+- **Tiles:** 4×4 characters, row by row; tile t at `($B000 + t) | ($B060 + t) << 8`.
+- **Colours:** the per-character table at `$8609`.
+- **Rows:** the playfield is character rows 0..21.
+
+Which level column is in screen column 0 is found by matching the screen as shown (with the VSP shift) against
+the level, near last frame's answer. If nothing matches (title, "get ready", the shop, between levels) the sides
+stay border, as they do before the level's first column. In 38-column mode the game never finishes columns 38
+and 39 behind the border, so from column 38 on the picture comes from the map. Objects (sprites) are drawn only
+where the original shows them; the game parks those outside the 4:3 window.
+
 ## No Commodore ROMs
 Creatures leans on the KERNAL more than most games, so the core has a KERNAL *area* ($E000-$FFFF, visible while the
 6510 port's HIRAM bit is set) that the port fills itself (`src/assets/kernal.c`):

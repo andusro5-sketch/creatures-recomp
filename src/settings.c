@@ -18,7 +18,7 @@ void settings_default(Settings *s) {
         snprintf(s->pad[i], SETTINGS_LIST, "%s", default_pad[i]);
     }
     s->stick_deadzone = 8000; s->up_jumps = 1; s->unlimited_lives = 0; s->sid_model = 6581; s->volume = 100;
-    s->fullscreen = 0; s->scale = 3; s->crt = 0; s->integer_scale = 0; s->intro = 1; s->save_hiscores = 1;
+    s->fullscreen = 0; s->scale = 3; s->crt = 0; s->integer_scale = 0; s->widescreen = 0; s->intro = 1; s->save_hiscores = 1;
 }
 
 static char *trim(char *p) {
@@ -70,6 +70,7 @@ int settings_load(const char *path, Settings *s, int *bad) {
             if (!strcmp(k, "scale")) { s->scale = clampi(strtol(v, 0, 10), 1, 8); known = 1; }
             if (!strcmp(k, "crt")) { s->crt = flag(v); known = 1; }
             if (!strcmp(k, "integer_scale")) { s->integer_scale = flag(v); known = 1; }
+            if (!strcmp(k, "widescreen")) { s->widescreen = flag(v); known = 1; }
         }
         if (!known && bad) (*bad)++;
     }
@@ -111,8 +112,9 @@ int settings_save(const char *path, const Settings *d) {
                "; F11 or Alt+Enter switches\nfullscreen = %d\n"
                "; window size at start\nscale = %d\n"
                "; 1 = scanlines and a soft glow, like a TV of the time\ncrt = %d\n"
-               "; 1 = only whole-number scaling (sharpest pixels, black edges)\ninteger_scale = %d\n\n",
-               d->fullscreen, d->scale, d->crt, d->integer_scale);
+               "; 1 = only whole-number scaling (sharpest pixels, black edges)\ninteger_scale = %d\n"
+               "; 1 = 16:9 with more of the level at the sides (the game itself runs exactly as the original). F9 switches.\nwidescreen = %d\n\n",
+               d->fullscreen, d->scale, d->crt, d->integer_scale, d->widescreen);
     fprintf(f, "; additions of this port; the game itself is not changed by them\n[extras]\n"
                "; the cassette's loading screen and music when the program starts\nintro = %d\n"
                "; keep the table of today's top heroes between sessions (creatures_save.txt)\nsave_hiscores = %d\n",

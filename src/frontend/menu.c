@@ -3,9 +3,9 @@
 #include <stdio.h>
 #include <string.h>
 
-enum { IT_RESUME, IT_LIVES, IT_UPJUMP, IT_CRT, IT_INTSCALE, IT_FULLSCREEN, IT_SID, IT_VOLUME, IT_INTRO, IT_HISCORE,
+enum { IT_RESUME, IT_LIVES, IT_UPJUMP, IT_WIDE, IT_CRT, IT_INTSCALE, IT_FULLSCREEN, IT_SID, IT_VOLUME, IT_INTRO, IT_HISCORE,
        IT_RESET, IT_QUIT, IT_COUNT };
-static const char *const labels[IT_COUNT] = { "RESUME", "UNLIMITED LIVES", "UP ON STICK JUMPS", "CRT FILTER", "INTEGER SCALING",
+static const char *const labels[IT_COUNT] = { "RESUME", "UNLIMITED LIVES", "UP ON STICK JUMPS", "WIDESCREEN", "CRT FILTER", "INTEGER SCALING",
     "FULLSCREEN", "SID CHIP", "VOLUME", "LOADING SCREEN", "KEEP HIGH SCORES", "RESTART GAME", "QUIT" };
 
 void menu_open(Menu *m) { m->open = 1; m->sel = 0; m->repeat = 0; m->armed = -1; }
@@ -15,6 +15,7 @@ static void value(const Settings *s, int i, char *o, int n) {
     switch (i) {
     case IT_LIVES: snprintf(o, (size_t)n, "%s", s->unlimited_lives ? "ON" : "OFF"); break;
     case IT_UPJUMP: snprintf(o, (size_t)n, "%s", s->up_jumps ? "ON" : "OFF"); break;
+    case IT_WIDE: snprintf(o, (size_t)n, "%s", s->widescreen ? "ON" : "OFF"); break;
     case IT_CRT: snprintf(o, (size_t)n, "%s", s->crt ? "ON" : "OFF"); break;
     case IT_INTSCALE: snprintf(o, (size_t)n, "%s", s->integer_scale ? "ON" : "OFF"); break;
     case IT_FULLSCREEN: snprintf(o, (size_t)n, "%s", s->fullscreen ? "ON" : "OFF"); break;
@@ -30,6 +31,7 @@ static int change(Settings *s, int i, int dir) {
     switch (i) {
     case IT_LIVES: s->unlimited_lives ^= 1; return MENU_CHANGED;
     case IT_UPJUMP: s->up_jumps ^= 1; return MENU_CHANGED;
+    case IT_WIDE: s->widescreen ^= 1; return MENU_CHANGED;
     case IT_CRT: s->crt ^= 1; return MENU_CHANGED;
     case IT_INTSCALE: s->integer_scale ^= 1; return MENU_CHANGED;
     case IT_FULLSCREEN: s->fullscreen ^= 1; return MENU_CHANGED;

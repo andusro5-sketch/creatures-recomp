@@ -167,6 +167,29 @@
   ],
   "settings": [
     {
+      "id": "widescreen",
+      "label": "Widescreen",
+      "group": "Display",
+      "help": "16:9 with more of the level at the sides. The game itself runs exactly as the original. F9 switches while playing.",
+      "defaults": {
+        "window/widescreen": "0"
+      },
+      "choices": [
+        {
+          "label": "Off (original 4:3)",
+          "set": {
+            "window/widescreen": "0"
+          }
+        },
+        {
+          "label": "On (16:9)",
+          "set": {
+            "window/widescreen": "1"
+          }
+        }
+      ]
+    },
+    {
       "id": "fullscreen",
       "label": "Fullscreen",
       "group": "Display",

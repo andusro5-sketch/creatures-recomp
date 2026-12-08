@@ -9,6 +9,7 @@
 | The game's own pause (RUN/STOP) | Back / Select | P |
 | The port's pause menu | Start | Esc |
 | Fullscreen | | F11, Alt+Enter |
+| Widescreen on / off | | F9 |
 | SID 6581 / 8580 | | F10 |
 | Problem report (saves the machine state) | | F12 |
 

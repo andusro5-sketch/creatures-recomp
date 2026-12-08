@@ -6,7 +6,7 @@ static int same(const Settings *a, const Settings *b) {
     for (int i = 0; i < ACT_COUNT; i++) if (strcmp(a->keys[i], b->keys[i]) || strcmp(a->pad[i], b->pad[i])) return 0;
     return a->stick_deadzone == b->stick_deadzone && a->up_jumps == b->up_jumps && a->unlimited_lives == b->unlimited_lives &&
            a->sid_model == b->sid_model && a->volume == b->volume && a->fullscreen == b->fullscreen && a->scale == b->scale &&
-           a->crt == b->crt && a->integer_scale == b->integer_scale && a->intro == b->intro && a->save_hiscores == b->save_hiscores;
+           a->crt == b->crt && a->integer_scale == b->integer_scale && a->widescreen == b->widescreen && a->intro == b->intro && a->save_hiscores == b->save_hiscores;
 }
 #define CHECK(c) do { if (!(c)) { printf("FAIL %s:%d %s\n", __FILE__, __LINE__, #c); fails++; } } while (0)
 int main(void) {
@@ -18,7 +18,7 @@ int main(void) {
     int bad = -1;
     CHECK(settings_load(p, &b, &bad) == 0 && bad == 0);
     CHECK(same(&a, &b));                                 /* the default file reads back as the defaults */
-    a.crt = 1; a.unlimited_lives = 1; a.intro = 0; a.save_hiscores = 0; a.volume = 40; a.up_jumps = 0; strcpy(a.keys[ACT_JUMP], "Left Shift");
+    a.crt = 1; a.widescreen = 1; a.unlimited_lives = 1; a.intro = 0; a.save_hiscores = 0; a.volume = 40; a.up_jumps = 0; strcpy(a.keys[ACT_JUMP], "Left Shift");
     CHECK(settings_save(p, &a) == 0); settings_default(&b); CHECK(settings_load(p, &b, &bad) == 0 && bad == 0); CHECK(same(&a, &b));
     FILE *f = fopen(p, "w");
     fprintf(f, "  [Keyboard]\nJUMP = Left Shift ; comment\nshoot=  Keypad 0 , Right Alt\nnonsense\n[controller]\njump = b\nstick_deadzone = 99999\n"

@@ -11,6 +11,7 @@ int main(int argc, char **argv) {
     down.dpad_down = 1; right.dpad_right = 1; left.dpad_left = 1; ok.btn_confirm = 1; back.btn_menu = 1; up.dpad_up = 1;
     press(&m, &s, down); CHECK(press(&m, &s, ok) & MENU_CHANGED); CHECK(s.unlimited_lives == 1);   /* unlimited lives */
     press(&m, &s, down); press(&m, &s, right); CHECK(s.up_jumps == 0);                           /* up jumps */
+    press(&m, &s, down); press(&m, &s, ok); CHECK(s.widescreen == 1);                            /* widescreen */
     press(&m, &s, down); press(&m, &s, ok); CHECK(s.crt == 1);                                   /* crt */
     for (int i = 0; i < 4; i++) press(&m, &s, down);                                              /* -> volume */
     press(&m, &s, left); CHECK(s.volume == 90); press(&m, &s, right); press(&m, &s, right); CHECK(s.volume == 100);

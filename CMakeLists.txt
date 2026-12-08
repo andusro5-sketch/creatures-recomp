@@ -33,7 +33,7 @@ endif()
 add_library(creatures_core STATIC
   src/c64/machine.c src/c64/vic.c
   src/assets/tape.c src/assets/kernal.c
-  src/game/boot_tape.c src/game/hostio.c src/game/recomp_rt.c ${CREATURES_RECOMP_SRC}
+  src/game/boot_tape.c src/game/hostio.c src/game/widescreen.c src/game/recomp_rt.c ${CREATURES_RECOMP_SRC}
   src/hud/font.c src/frontend/menu.c src/input.c src/settings.c)
 target_include_directories(creatures_core PUBLIC src)
 set(CREATURES_VERSION "0.1.0")

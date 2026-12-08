@@ -4,7 +4,7 @@
  * onto the program, in its folder, or with --game <folder>. They are played once on the emulated C64 (about half
  * a minute) and the result is kept in creatures_tape.bin / creatures_loader.bin; after that the game starts at once.
  *
- * Keys: F11 / Alt+Enter = fullscreen, F10 = 6581/8580 SID, F12 = problem report. Controls: see input.h, settings.c.
+ * Keys: F11 / Alt+Enter = fullscreen, F9 = widescreen, F10 = 6581/8580 SID, F12 = problem report. Controls: see input.h, settings.c.
  */
 #include <SDL.h>
 #include <stdio.h>
@@ -21,6 +21,7 @@
 #include "game/game.h"
 #include "game/hostio.h"
 #include "game/recomp.h"
+#include "game/widescreen.h"
 #include "input.h"
 #include "audio/resid_shim.h"
 #include "assets/tape.h"
@@ -274,7 +275,7 @@ int main(int argc, char **argv) {
     sid_model = cfg.sid_model;
 
     /* the window: the scale asked for, but no bigger than the screen; on a Steam Deck, or in its game mode, fullscreen */
-    int win_scale = cfg.scale, wbase = 360;
+    int win_scale = cfg.scale, wbase = cfg.widescreen ? 480 : 360;
     SDL_Rect usable;
     if (!SDL_GetDisplayUsableBounds(0, &usable))
         while (win_scale > 1 && (wbase * win_scale > usable.w || VIC_FB_H * win_scale > usable.h)) win_scale--;
@@ -288,15 +289,17 @@ int main(int argc, char **argv) {
     }
     if (win) ren = SDL_CreateRenderer(win, -1, SDL_RENDERER_ACCELERATED);
     if (win && !ren) ren = SDL_CreateRenderer(win, -1, SDL_RENDERER_SOFTWARE);   /* no GPU driver: still playable */
-    SDL_Texture *tex = ren ? SDL_CreateTexture(ren, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, VIC_FB_W, VIC_FB_H) : NULL;
-    SDL_Texture *crt_tex = ren ? SDL_CreateTexture(ren, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, VIC_FB_W, VIC_FB_H * 3) : NULL;
+    SDL_Texture *tex = ren ? SDL_CreateTexture(ren, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, VIC_WFB_W, VIC_FB_H) : NULL;
+    SDL_Texture *crt_tex = ren ? SDL_CreateTexture(ren, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, VIC_WFB_W, VIC_FB_H * 3) : NULL;
     if (crt_tex) SDL_SetTextureScaleMode(crt_tex, SDL_ScaleModeLinear);   /* the soft part of the CRT look */
     if (!tex) {
         char msg[300]; snprintf(msg, sizeof msg, "Could not open a window: %s", SDL_GetError());
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, TITLE, msg, NULL); return 1;
     }
-    /* PAL C64 pixels are slightly narrow (aspect ~0.936): 384 px wide shows as ~360 square px */
-    SDL_RenderSetLogicalSize(ren, 360, VIC_FB_H);
+    /* PAL C64 pixels are slightly narrow (aspect ~0.936): 384 px wide shows as ~360 square px, the 512 px
+     * widescreen picture as ~480 (16:9 at 272 lines) */
+    widescreen_set(cfg.widescreen);
+    SDL_RenderSetLogicalSize(ren, cfg.widescreen ? 480 : 360, VIC_FB_H);
     SDL_RenderSetIntegerScale(ren, cfg.integer_scale ? SDL_TRUE : SDL_FALSE);
     if (load_or_extract(base, data, argc, argv)) return 2;   /* exit code 2: game files missing (see recomplauncher.json) */
     SDL_SetWindowTitle(win, TITLE);
@@ -333,8 +336,8 @@ int main(int argc, char **argv) {
     const char *smoke = SDL_getenv("CREATURES_SMOKE_FRAMES"); long smoke_frames = smoke ? atol(smoke) : 0, frames_run = 0;
     const char *smk2 = SDL_getenv("CREATURES_SMOKE_START"); long smoke_start = smk2 ? atol(smk2) : 0;   /* test: 'press' start at this frame */
     int running = 1;
-    static Menu menu; static uint8_t shown[VIC_FB_H][VIC_FB_W];
-    static Uint32 argb[VIC_FB_H * 3][VIC_FB_W];
+    static Menu menu; static uint8_t shown[VIC_FB_H][VIC_WFB_W];
+    static Uint32 argb[VIC_FB_H * 3][VIC_WFB_W];
     int menu_was_held = 0;
     while (running) {
         SDL_Event e;
@@ -346,6 +349,10 @@ int main(int argc, char **argv) {
                 if (k == SDLK_F11 || (k == SDLK_RETURN && (e.key.keysym.mod & KMOD_ALT))) {
                     cfg.fullscreen = !cfg.fullscreen;
                     SDL_SetWindowFullscreen(win, cfg.fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
+                }
+                if (k == SDLK_F9) {   /* widescreen on/off */
+                    cfg.widescreen = !cfg.widescreen; widescreen_set(cfg.widescreen);
+                    SDL_RenderSetLogicalSize(ren, cfg.widescreen ? 480 : 360, VIC_FB_H);
                 }
                 if (k == SDLK_F12) {   /* problem report: the whole machine and the picture, for the developer to load */
                     char sp[1100]; time_t now = time(NULL); struct tm *lt = localtime(&now);
@@ -382,6 +389,7 @@ int main(int argc, char **argv) {
         else if (menu.open) {
             int r = menu_update(&menu, &cfg, in);
             if (r & MENU_CHANGED) {   /* apply at once */
+                if (widescreen_on() != cfg.widescreen) { widescreen_set(cfg.widescreen); SDL_RenderSetLogicalSize(ren, cfg.widescreen ? 480 : 360, VIC_FB_H); }
                 SDL_RenderSetIntegerScale(ren, cfg.integer_scale ? SDL_TRUE : SDL_FALSE);
                 SDL_SetWindowFullscreen(win, cfg.fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
                 input_cfg.up_jumps_in_play = cfg.up_jumps;
@@ -422,16 +430,17 @@ int main(int argc, char **argv) {
         if (dev) SDL_QueueAudio(dev, abuf, (Uint32)na * 2);
 
         /* video: the emulated picture, then the port's own text on top (never in the C64's own picture) */
-        for (int y = 0; y < VIC_FB_H; y++) memcpy(shown[y], vic_fb[y], VIC_FB_W);
+        int w = vic_wide ? VIC_WFB_W : VIC_FB_W, x0 = vic_wide ? VIC_WIDE_EXT : 0;
+        for (int y = 0; y < VIC_FB_H; y++) memcpy(shown[y], vic_wide ? vic_wfb[y] : vic_fb[y], (size_t)w);
         if (intro) {   /* the start prompt in the border under the loading picture */
             char msg[48]; snprintf(msg, sizeof msg, "PRESS %s TO PLAY", platform_confirm_label());
-            int tw = font_text_width(msg);
-            for (int y = VIC_FB_H - 16; y < VIC_FB_H - 3; y++) for (int x = VIC_FB_X0 + 160 - tw / 2 - 4; x < VIC_FB_X0 + 160 + tw / 2 + 4; x++) shown[y][x] = 0;
-            font_draw(&shown[0][0], VIC_FB_W, VIC_FB_W, VIC_FB_H, VIC_FB_X0 + 160 - tw / 2, VIC_FB_H - 13, msg, 13, -1);
+            int tw = font_text_width(msg), cx = x0 + VIC_FB_X0 + 160;
+            for (int y = VIC_FB_H - 16; y < VIC_FB_H - 3; y++) for (int x = cx - tw / 2 - 4; x < cx + tw / 2 + 4; x++) shown[y][x] = 0;
+            font_draw(&shown[0][0], VIC_WFB_W, w, VIC_FB_H, cx - tw / 2, VIC_FB_H - 13, msg, 13, -1);
         }
-        if (menu.open) menu_draw(&menu, &cfg, &shown[0][0], VIC_FB_W, VIC_FB_W, VIC_FB_H, 0);
+        if (menu.open) menu_draw(&menu, &cfg, &shown[0][0], VIC_WFB_W, w, VIC_FB_H, x0);
         SDL_Texture *use = cfg.crt && crt_tex ? crt_tex : tex;
-        int w = VIC_FB_W, lines = use == crt_tex ? VIC_FB_H * 3 : VIC_FB_H;
+        int lines = use == crt_tex ? VIC_FB_H * 3 : VIC_FB_H;
         if (use == crt_tex) {
             /* CRT: each line becomes two bright lines and a dark one; colours bleed a little sideways */
             static Uint32 mix[4096][2]; static int mix_ready;
@@ -471,8 +480,8 @@ int main(int argc, char **argv) {
             const char *shot = SDL_getenv("CREATURES_SMOKE_SHOT");
             FILE *f = shot ? fopen(shot, "wb") : NULL;
             if (f) {
-                fprintf(f, "P6\n%d %d\n255\n", VIC_FB_W, VIC_FB_H);
-                for (int y = 0; y < VIC_FB_H; y++) for (int x = 0; x < VIC_FB_W; x++) {
+                fprintf(f, "P6\n%d %d\n255\n", w, VIC_FB_H);
+                for (int y = 0; y < VIC_FB_H; y++) for (int x = 0; x < w; x++) {
                     u32 c = vic_palette[shown[y][x] & 15]; fputc((int)(c >> 16) & 255, f); fputc((int)(c >> 8) & 255, f); fputc((int)c & 255, f); }
                 fclose(f);
             }

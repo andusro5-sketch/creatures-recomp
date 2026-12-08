@@ -4,7 +4,7 @@
  *                      jump shoot confirm pause) or '-' for none; the state holds until the next line
  *   -r seed            random play once the script has run out (deterministic for a seed)
  *   -file N            the game's first level load fetches side B file N instead of file 1 (2..10)
- *   -lives             unlimited lives (the port's extra)
+ *   -lives             unlimited lives (the port's extra)          -wide   widescreen pictures
  *   -shot f:file.ppm   picture of frame f        -sidlog file   SID writes with their cycle
  *   -noport            pure 6502 emulation (no recompiled code)          -verify   check every native chunk
  *   -cov file          executed-code map (read, added to, written)       -cimg file  code bytes as executed
@@ -18,6 +18,7 @@
 #include "game/game.h"
 #include "game/hostio.h"
 #include "game/recomp.h"
+#include "game/widescreen.h"
 #include "input.h"
 #include "assets/tape.h"
 
@@ -32,9 +33,10 @@ static FILE *sidlog;
 
 static void write_ppm(const char *p) {
     FILE *f = fopen(p, "wb"); if (!f) return;
-    fprintf(f, "P6 %d %d 255\n", VIC_FB_W, VIC_FB_H);
-    for (int y = 0; y < VIC_FB_H; y++) for (int x = 0; x < VIC_FB_W; x++) {
-        uint32_t c = vic_palette[vic_fb[y][x] & 15];
+    int w = vic_wide ? VIC_WFB_W : VIC_FB_W;
+    fprintf(f, "P6 %d %d 255\n", w, VIC_FB_H);
+    for (int y = 0; y < VIC_FB_H; y++) for (int x = 0; x < w; x++) {
+        uint32_t c = vic_palette[(vic_wide ? vic_wfb[y][x] : vic_fb[y][x]) & 15];
         fputc(c >> 16, f); fputc((c >> 8) & 255, f); fputc(c & 255, f);
     }
     fclose(f);
@@ -62,6 +64,7 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "-sidlog") && i + 1 < argc) sidlog = fopen(argv[++i], "w");
         else if (!strcmp(argv[i], "-file") && i + 1 < argc) start_file = atoi(argv[++i]);
         else if (!strcmp(argv[i], "-lives")) lives = 1;
+        else if (!strcmp(argv[i], "-wide")) widescreen_set(1);
         else if (!strcmp(argv[i], "-r") && i + 1 < argc) { rseed = (unsigned)atoi(argv[++i]) * 2654435761u + 1; rmode = 1; }
         else if (!strcmp(argv[i], "-cov") && i + 1 < argc) { covpath = argv[++i]; cov = load64k(covpath); }
         else if (!strcmp(argv[i], "-cimg") && i + 1 < argc) { cimgpath = argv[++i]; cimg = load64k(cimgpath); }

@@ -17,6 +17,8 @@ Productions).
 - **Sound:** reSID, the reference SID chip emulation (6581 or 8580).
 - **Modern controls:** any controller or keyboard, with jump and shoot on buttons, all remappable in
   `creatures.ini` (see [`docs/CONTROLS.md`](docs/CONTROLS.md)).
+- **Widescreen** 16:9 (on/off): more of the level at the sides, drawn from the game's own level map. The game
+  itself is unchanged.
 - **Extras** (all optional): unlimited lives, today's top heroes kept between sessions, a pause menu, a CRT filter,
   integer scaling, and the cassette's loading screen (see below).
 
