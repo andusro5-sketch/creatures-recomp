@@ -152,7 +152,7 @@ static int ba_low(void) {
 static void end_of_line(void) {
     if (H.end_of_line) H.end_of_line(M.raster);
     if (++M.raster >= PAL_LINES) {
-        M.raster = 0; M.frame++; tod_tick(&M.cia1); tod_tick(&M.cia2);
+        M.raster = 0; M.frame++; tod_tick(&M.cia1); tod_tick(&M.cia2); machine_vsp_chars = 0;
         if (H.end_of_frame) H.end_of_frame();
     }
     if (M.raster == 0x30) M.den_latch = (M.vic[0x11] & 0x10) != 0;
@@ -193,10 +193,24 @@ static u8 io_read(u16 a) {
     if (r < 0xE00) return cia_read(&M.cia2, r, 0);
     return 0xFF;
 }
+/* VSP (DMA delay): a $D011 write that makes the current line a badline after the character fetches would have
+ * begun (VIC cycle 15) starts them late, and the whole screen is shown shifted along the 1K video matrix (and
+ * colour RAM). Creatures scrolls this way. Measured against the game's level map: written in VIC cycle c+1
+ * (line_cycle c), the character shown at row r, column x is matrix[(40r + x + 55 - c) & 1023]. The renderer
+ * applies the shift; the CPU's timing is not changed by this. */
+int machine_vsp_chars;
+static void vsp_check(u8 v) {
+    int c = M.line_cycle, ras = M.raster;
+    if (!M.den_latch || ras < 0x30 || ras > 0xF7 || c < 15 || c > 54) return;
+    int was = (ras & 7) == (M.vic[0x11] & 7), now = (ras & 7) == (v & 7);
+    if (now && !was) machine_vsp_chars = 55 - c;
+}
 static void io_write(u16 a, u8 v) {
     int r = a & 0xFFF;
     if (r < 0x400) {
-        r &= 0x3F; M.vic[r] = v;
+        r &= 0x3F;
+        if (r == 0x11) vsp_check(v);
+        M.vic[r] = v;
         if (r == 0x12) M.irq_line = (M.irq_line & 0x100) | v;
         if (r == 0x11) M.irq_line = (M.irq_line & 0xFF) | ((v & 0x80) << 1);
         if (r == 0x19) M.vic_irr &= ~v & 0xF;

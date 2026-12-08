@@ -86,6 +86,9 @@ int  machine_run_frame(void);          /* until next frame boundary; returns 0 o
 void machine_clock(int cycles);
 void machine_tick(void);
 int  machine_io_visible(u16 a);
+/* VSP: characters the screen is shifted by along the video matrix in the current frame (set by a mid-line
+ * $D011 write that starts a badline late; 0 otherwise). Used by the renderer only. */
+extern int machine_vsp_chars;
 int  machine_kernal_visible(void);    /* HIRAM set: $E000-$FFFF reads machine_kernal */
 extern u8 machine_kernal[8192], machine_kernal_defined[8192];   /* the app's own minimal KERNAL (no ROM image) */
 u8   machine_cycle_read(u16 a);

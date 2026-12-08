@@ -7,6 +7,17 @@ as on the real chip, and the CIA timers follow the pipeline measured by Wolfgang
 halts the CPU during badlines and sprite fetches. The 6510 I/O port and a cassette deck are modelled too. A
 line-based renderer draws the screen.
 
+## VSP scrolling
+Creatures scrolls with VSP (variable screen position, "DMA delay"). Each frame, on raster line 50, it writes
+`$D011` so that the line becomes a badline after the VIC's character fetches would normally have begun. That
+starts the fetches late, and the whole screen is shown shifted along the 1K video matrix (colour RAM too). So
+the game only draws the one new column per character step instead of copying the screen. The cycle of that write
+sets the shift: written at `line_cycle` c, the character shown at row r, column x is
+`matrix[(40r + x + 55 - c) mod 1024]`. This was measured against the game's own level map, and it gives a coherent
+level on every frame. The core records the shift (`machine_vsp_chars`) and the renderer applies it
+(`tests/test_vsp.c`). The CPU's timing is unchanged: the badline started mid-line does not stall it in this core,
+as before.
+
 ## No Commodore ROMs
 Creatures leans on the KERNAL more than most games, so the core has a KERNAL *area* ($E000-$FFFF, visible while the
 6510 port's HIRAM bit is set) that the port fills itself (`src/assets/kernal.c`):

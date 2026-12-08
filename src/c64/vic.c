@@ -53,7 +53,7 @@ void vic_end_of_line(int raster) {
 
     /* --- graphics --- */
     for (int cx = ext ? -(E / 8) - 1 : 0; cx < (ext ? 40 + E / 8 + 1 : 40); cx++) {
-        int vc = vcbase + cx;
+        int vc = vcbase + cx + machine_vsp_chars;   /* VSP: the matrix is read from a shifted start */
         u8 code, col, bits;
         if (cx < 0 || cx >= (ext ? vic_ext_cols : 40)) {
             if (!vic_ext_cell(vcbase / 40, cx, &code, &col)) {   /* nothing there (past the level's end): border */
