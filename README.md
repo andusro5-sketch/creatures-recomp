@@ -1,3 +1,5 @@
+![Creatures - unofficial PC port](art/readme_banner.png)
+
 # Creatures — native PC port
 
 An unofficial native Windows/Linux port of **Creatures** (Thalamus, 1990; by John and Steve Rowlands — Apex Computer

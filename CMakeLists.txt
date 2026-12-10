@@ -36,7 +36,7 @@ add_library(creatures_core STATIC
   src/game/boot_tape.c src/game/hostio.c src/game/widescreen.c src/game/recomp_rt.c ${CREATURES_RECOMP_SRC}
   src/hud/font.c src/frontend/menu.c src/input.c src/settings.c)
 target_include_directories(creatures_core PUBLIC src)
-set(CREATURES_VERSION "0.1.0")
+set(CREATURES_VERSION "0.1.1")
 target_compile_definitions(creatures_core PUBLIC CREATURES_VERSION="${CREATURES_VERSION}")
 if(CREATURES_RECOMP_SRC STREQUAL "src/game/recomp_gen.c" AND NOT MSVC)
   set_source_files_properties(src/game/recomp_gen.c PROPERTIES COMPILE_OPTIONS "-Wno-unused-label;-Wno-unused-variable")
@@ -138,7 +138,7 @@ endif()
 add_executable(creatures WIN32 src/main_sdl.c src/platform_sdl_input.c src/audio/resid_shim.cc)
 set_target_properties(creatures PROPERTIES OUTPUT_NAME "Creatures")   # the program file: Creatures.exe
 if(WIN32)
-  target_sources(creatures PRIVATE src/creatures.rc)   # program icon (art/creatures.ico)
+  target_sources(creatures PRIVATE src/creatures.rc)   # program icon (art/creatures.ico) and details (version: keep in step)
 endif()
 target_link_libraries(creatures creatures_core resid)
 if(TARGET SDL2::SDL2main)

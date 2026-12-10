@@ -1,2 +1,35 @@
-/* Windows: the program icon shown in Explorer and the taskbar */
+/* Windows: the program icon shown in Explorer and the taskbar, and the program's details (Properties > Details) */
+#include <winver.h>
 IDI_ICON1 ICON "../art/creatures.ico"
+
+/* keep in step with CREATURES_VERSION in CMakeLists.txt */
+#define CREATURES_VERSION_RC 0,1,1,0
+#define CREATURES_VERSION_STR "0.1.1\0"
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION CREATURES_VERSION_RC
+ PRODUCTVERSION CREATURES_VERSION_RC
+ FILEFLAGSMASK 0x3fL
+ FILEFLAGS 0x0L
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_APP
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "CompanyName", "creatures-recomp (github.com/andusro5-sketch/creatures-recomp)"
+            VALUE "FileDescription", "Creatures - unofficial native PC port"
+            VALUE "FileVersion", CREATURES_VERSION_STR
+            VALUE "InternalName", "Creatures"
+            VALUE "LegalCopyright", "Port: GPL-3.0-or-later. Creatures (c) Thalamus / Apex Computer Productions; no game data included."
+            VALUE "OriginalFilename", "Creatures.exe"
+            VALUE "ProductName", "Creatures (native PC port)"
+            VALUE "ProductVersion", CREATURES_VERSION_STR
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END
