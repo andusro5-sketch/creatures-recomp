@@ -12,9 +12,19 @@ Creatures scrolls with VSP (variable screen position, "DMA delay"). Each frame, 
 `$D011` so that the line becomes a badline after the VIC's character fetches would normally have begun. That
 starts the fetches late, and the whole screen is shown shifted along the 1K video matrix (colour RAM too). So
 the game only draws the one new column per character step instead of copying the screen. The cycle of that write
-sets the shift: written at `line_cycle` c, the character shown at row r, column x is
-`matrix[(40r + x + 55 - c) mod 1024]`. This was measured against the game's own level map, and it gives a coherent
-level on every frame. The core records the shift (`machine_vsp_chars`) and the renderer applies it
+sets the shift: written at `line_cycle` c (the CPU writes in the second half of VIC cycle c+1; the VIC reads in
+the first half of a cycle, so its first late fetch is in cycle c+2), the character shown at row r, column x is
+`matrix[(40r + x + 54 - c) mod 1024]`.
+
+How that is checked: matching the screen against the level map alone cannot catch a constant error (any constant
+still matches the map at some column). The edges can. The game keeps 40 columns of the matrix in step with its map
+and only 39 are visible in 38-column mode; with this formula every visible column (0 to 38) matches the map in every
+frame and at every fine-scroll position, and the never-visible column 39 is the one not yet written. Up to 0.1.3
+the constant was 55, one more: the partly visible column 38 was stale in every frame (on a real C64 that would be a
+strip of rubbish at the right edge) and the whole playfield was drawn 8 pixels left of where the game has it, so
+Clyde seemed to stand beside ledges and on ground that was not there. The game agrees: over a 12,000-frame walk,
+the frames in which Clyde stands still with at least half his feet over drawn ground went up by 103 (104 frames
+supported only with 54, 1 only with 55). The core records the shift (`machine_vsp_chars`) and the renderer applies it
 (`tests/test_vsp.c`). The CPU's timing is unchanged: the badline started mid-line does not stall it in this core,
 as before.
 
