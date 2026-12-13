@@ -17,6 +17,7 @@ int main(int argc, char **argv) {
     press(&m, &s, left); CHECK(s.volume == 90); press(&m, &s, right); press(&m, &s, right); CHECK(s.volume == 100);
     press(&m, &s, down); press(&m, &s, ok); CHECK(s.intro == 0);                                 /* loading screen */
     press(&m, &s, down); press(&m, &s, ok); CHECK(s.save_hiscores == 0);                         /* keep high scores */
+    press(&m, &s, down); press(&m, &s, ok); CHECK(s.achievements == 0);                          /* achievements */
     CHECK(press(&m, &s, back) & MENU_CLOSED); CHECK(!m.open);
     /* Esc then keyboard Up (bound to both up and jump) must not wrap round to QUIT and choose it */
     { menu_open(&m); InputDevice kup = {0}; kup.dpad_up = 1; kup.btn_jump = 1;

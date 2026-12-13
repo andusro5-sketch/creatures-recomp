@@ -33,13 +33,35 @@ endif()
 add_library(creatures_core STATIC
   src/c64/machine.c src/c64/vic.c
   src/assets/tape.c src/assets/kernal.c
-  src/game/boot_tape.c src/game/hostio.c src/game/widescreen.c src/game/recomp_rt.c ${CREATURES_RECOMP_SRC}
+  src/game/boot_tape.c src/game/hostio.c src/game/widescreen.c src/game/achievements.c src/game/recomp_rt.c ${CREATURES_RECOMP_SRC}
   src/hud/font.c src/frontend/menu.c src/input.c src/settings.c)
 target_include_directories(creatures_core PUBLIC src)
-set(CREATURES_VERSION "0.1.2")
+set(CREATURES_VERSION "0.1.3")
 target_compile_definitions(creatures_core PUBLIC CREATURES_VERSION="${CREATURES_VERSION}")
 if(CREATURES_RECOMP_SRC STREQUAL "src/game/recomp_gen.c" AND NOT MSVC)
   set_source_files_properties(src/game/recomp_gen.c PROPERTIES COMPILE_OPTIONS "-Wno-unused-label;-Wno-unused-variable")
+endif()
+
+# Recomp Achievements (github.com/elripalda/RecompAchievements): reports this port's own achievements,
+# leaderboards and "now playing" to RecompLauncher. Used under the GPL-3.0, as its licence allows for
+# GPL games. Every call returns at once when the game was not started by the launcher.
+option(CREATURES_RECOMP_ACHIEVEMENTS "Report achievements to RecompLauncher" ON)
+if(CREATURES_RECOMP_ACHIEVEMENTS)
+  include(FetchContent)
+  FetchContent_Declare(rlach GIT_REPOSITORY https://github.com/elripalda/RecompAchievements.git
+                       GIT_TAG 89f4c47bbf52bdb0e786273b970b51e8d3a5c075)
+  FetchContent_GetProperties(rlach)
+  if(NOT rlach_POPULATED)
+    FetchContent_Populate(rlach)
+  endif()
+  add_subdirectory(${rlach_SOURCE_DIR}/sdk ${rlach_BINARY_DIR} EXCLUDE_FROM_ALL)
+  if(MSVC)
+    target_compile_options(rl_achievements PRIVATE /W0)
+  else()
+    target_compile_options(rl_achievements PRIVATE -w)
+  endif()
+  target_link_libraries(creatures_core PUBLIC rl_achievements)
+  target_compile_definitions(creatures_core PUBLIC CREATURES_RL_ACH=1)
 endif()
 
 add_executable(creatures-extract-tape src/tools/extract_tape_main.c)

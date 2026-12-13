@@ -19,6 +19,7 @@
 #include "game/hostio.h"
 #include "game/recomp.h"
 #include "game/widescreen.h"
+#include "game/achievements.h"
 #include "input.h"
 #include "assets/tape.h"
 
@@ -100,6 +101,7 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "-dumpram") && i + 1 < argc) dumpram = argv[++i];
         else if (!strcmp(argv[i], "-report") && i + 1 < argc) report = argv[++i];
         else if (!strcmp(argv[i], "-press") && i + 1 < argc && npress < 64) press[npress++] = atol(argv[++i]);
+        else if (!strcmp(argv[i], "-ach")) ach_verbose = 1;
         else if (!strcmp(argv[i], "-skip") && i + 1 < argc) skip_every = atol(argv[++i]);
         else if (!strcmp(argv[i], "-watch") && i + 1 < argc) watch_addr = (int)strtol(argv[++i], 0, 16);
         else if (!strcmp(argv[i], "-p") && i + 1 < argc && npoke < 64) { unsigned a, v; long fr; if (sscanf(argv[++i], "%ld:%x=%x", &fr, &a, &v) == 3) { pokes[npoke].frame = fr; pokes[npoke].addr = (u16)a; pokes[npoke].val = (u8)v; npoke++; } }
@@ -143,6 +145,7 @@ int main(int argc, char **argv) {
         skip_part(fr);
         hostio_frame(lives);
         if (machine_run_frame() < 0 || trapped) { fprintf(stderr, "stopped at frame %ld\n", fr); return 2; }
+        if (ach_verbose) { if (fr == 0) { A.enabled = 1; ach_init(NULL, CREATURES_VERSION); } ach_frame(lives); }
         for (int k = 0; k < nshot; k++) if (shots[k].frame == fr) write_ppm(shots[k].path);
     }
     fprintf(stderr, "ran %ld frames, pc $%04X, %llu cycles, side B files loaded %d (last %d)\n", frames, M.pc,

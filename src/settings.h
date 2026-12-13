@@ -19,6 +19,7 @@ typedef struct {
     int widescreen;                        /* [window] 1 = 16:9, more of the level at the sides */
     int intro;                             /* [extras] the cassette's loading screen and music at start */
     int save_hiscores;                     /* [extras] keep "today's top heroes" between sessions */
+    int achievements;                      /* [extras] the port's achievements (and RecompLauncher's) */
 } Settings;
 
 extern const char *const settings_action_names[ACT_COUNT];   /* "left", "right", ... as used in the file */

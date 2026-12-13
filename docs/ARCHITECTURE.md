@@ -181,6 +181,22 @@ instruction (`src/game/hostio.c`): `$11AF` is the player's control (jump = up), 
   gives a lost life back before the next frame.
 - Today's top heroes: eight 4-digit scores at `$FAF3`, then eight 4-letter names at `$FB17`. They're kept in
   `creatures_save.txt` when they change, checked on the way back in, and put into memory at start.
+- Score: four digits (0-9, one per byte) at `$B7E4`, cleared at a new game (`$1875`); the table insert at `$FAC3`
+  copies it in.
+- Lives also go up by one after each part's load (`INC $B7BF` at `$15A9`).
+
+### Achievements (`src/game/achievements.c`)
+They are worked out from the game's memory each frame and from a second write hook (`machine_write_watch`); nothing
+is written into the game. A new game is the score being cleared and then 4 lives set while in file 1; a game ends at
+`$1CBE` (out of lives or quit; it stores to `$1CD8`) or, from a torture screen, at `$14A9` (`$FF` to `$12A2`). Both
+happen within a frame, which is why they are caught as written rather than polled. A part is completed when `$12A2`
+goes from n to n+1; file 10 is the ending. A life is lost when `$B7BF` goes down. A game where unlimited lives was
+on at any point unlocks nothing and sends no leaderboard entries. Today's top heroes changing after a game, with
+that game's score in it, is Top Hero (first place: Number One).
+
+Checked with `creatures-headless -ach`: full games with `-skip` unlock the part achievements in order (Iron Clyde
+only without deaths); game over with 5005, 2505 and 1005 points gives first place, fourth place and no entry; an
+idle title screen and games with `-lives` unlock nothing.
 
 ## Sound
 SID register writes are recorded with their exact CPU cycle and replayed into reSID once per frame.

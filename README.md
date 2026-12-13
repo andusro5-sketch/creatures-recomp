@@ -21,6 +21,8 @@ Productions).
   `creatures.ini` (see [`docs/CONTROLS.md`](docs/CONTROLS.md)).
 - **Widescreen** 16:9 (on/off): more of the level at the sides, drawn from the game's own level map. The game
   itself is unchanged.
+- **Achievements** (on/off): 18 of them, from finishing Lilly Lakes to getting home without losing a life, plus
+  high-score and fastest-game leaderboards in RecompLauncher (see below).
 - **Extras** (all optional): unlimited lives, today's top heroes kept between sessions, a pause menu, a CRT filter,
   integer scaling, and the cassette's loading screen (see below).
 
@@ -49,6 +51,25 @@ install it, ask for the two `.tap` files (with a "verified" badge for the known 
 on the game's page. Under the launcher, settings, saves and the prepared game data live in the launcher's
 `recompdata` folder (`--data <folder>` or `RECOMPLAUNCHER_DATA`). The launcher reads the cassette once during setup
 (`--prepare --data <folder> <side A> <side B>`, no window), so the first start is instant.
+
+### Achievements
+| | |
+|---|---|
+| Lilly Lakes, Caves of Slime, Manic Meadows, Piranha Ponds, Gruesome Graveyard, Creepy Castle | Complete each level |
+| Fuzzy Freed, Saw Mill Escape, Last Rescue | Rescue Fuzzy from each torture screen |
+| Home at Last | Reach the ending |
+| Untouchable / First Try | Complete a level / rescue Fuzzy without losing a life |
+| Clean Sweep / Iron Clyde | A whole world / the whole game without losing a life |
+| By a Whisker | Complete a level or torture screen on your last life |
+| Top Hero / Number One | Get onto / top today's top heroes |
+| Persistence | Play 10 games |
+
+A message comes up at the top of the screen when you unlock one; they are kept in `creatures_achievements.txt`
+(delete it to start afresh). Games with unlimited lives unlock none. Started from RecompLauncher, they are also
+reported to its Recomp Achievements, with two leaderboards (high score, fastest game), using the
+[RecompAchievements](https://github.com/elripalda/RecompAchievements) library (fetched at build time, pinned to one
+commit). The list it uses is [`docs/recomp-achievements-list.json`](docs/recomp-achievements-list.json). Outside the
+launcher the library does nothing; build with `-DCREATURES_RECOMP_ACHIEVEMENTS=OFF` to leave it out.
 
 ### Requirements
 - Windows 10 or 11, 64-bit, or a current 64-bit Linux (AppImage; it runs on the Steam Deck too).
@@ -115,7 +136,7 @@ cmake --build build && tools/identity_check.sh build/creatures-headless creature
 ### Headless runs
 `creatures-headless creatures_tape.bin 3000 -i input.txt -shot 1500:frame.ppm -sidlog sid.txt` runs the game without
 a window, with scripted input, saving frames and SID register logs. The options are listed at the top of
-`src/main_headless.c`.
+`src/main_headless.c`; `-ach` prints each achievement and leaderboard entry as it happens.
 
 ## Contributing
 Never commit game data, memory dumps, the generated `recomp_gen.c` or disassembly listings containing the game's

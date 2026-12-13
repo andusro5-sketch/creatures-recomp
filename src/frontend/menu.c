@@ -3,10 +3,10 @@
 #include <stdio.h>
 #include <string.h>
 
-enum { IT_RESUME, IT_LIVES, IT_UPJUMP, IT_WIDE, IT_CRT, IT_INTSCALE, IT_FULLSCREEN, IT_SID, IT_VOLUME, IT_INTRO, IT_HISCORE,
+enum { IT_RESUME, IT_LIVES, IT_UPJUMP, IT_WIDE, IT_CRT, IT_INTSCALE, IT_FULLSCREEN, IT_SID, IT_VOLUME, IT_INTRO, IT_HISCORE, IT_ACH,
        IT_RESET, IT_QUIT, IT_COUNT };
 static const char *const labels[IT_COUNT] = { "RESUME", "UNLIMITED LIVES", "UP ON STICK JUMPS", "WIDESCREEN", "CRT FILTER", "INTEGER SCALING",
-    "FULLSCREEN", "SID CHIP", "VOLUME", "LOADING SCREEN", "KEEP HIGH SCORES", "RESTART GAME", "QUIT" };
+    "FULLSCREEN", "SID CHIP", "VOLUME", "LOADING SCREEN", "KEEP HIGH SCORES", "ACHIEVEMENTS", "RESTART GAME", "QUIT" };
 
 void menu_open(Menu *m) { m->open = 1; m->sel = 0; m->repeat = 0; m->armed = -1; }
 
@@ -23,6 +23,7 @@ static void value(const Settings *s, int i, char *o, int n) {
     case IT_VOLUME: snprintf(o, (size_t)n, "%d%%", s->volume); break;
     case IT_INTRO: snprintf(o, (size_t)n, "%s", s->intro ? "ON" : "OFF"); break;
     case IT_HISCORE: snprintf(o, (size_t)n, "%s", s->save_hiscores ? "ON" : "OFF"); break;
+    case IT_ACH: snprintf(o, (size_t)n, "%s", s->achievements ? "ON" : "OFF"); break;
     }
 }
 
@@ -39,6 +40,7 @@ static int change(Settings *s, int i, int dir) {
     case IT_VOLUME: s->volume += (dir ? dir : 1) * 10; if (s->volume > 100) s->volume = dir ? 100 : 0; if (s->volume < 0) s->volume = 0; return MENU_CHANGED;
     case IT_INTRO: s->intro ^= 1; return MENU_CHANGED;
     case IT_HISCORE: s->save_hiscores ^= 1; return MENU_CHANGED;
+    case IT_ACH: s->achievements ^= 1; return MENU_CHANGED;
     }
     return 0;
 }

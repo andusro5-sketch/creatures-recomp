@@ -365,6 +365,29 @@
       ]
     },
     {
+      "id": "achievements",
+      "label": "Achievements",
+      "group": "Extras",
+      "help": "The port's 18 achievements, shown in the game and in RecompLauncher. Games with unlimited lives unlock none.",
+      "defaults": {
+        "extras/achievements": "1"
+      },
+      "choices": [
+        {
+          "label": "On",
+          "set": {
+            "extras/achievements": "1"
+          }
+        },
+        {
+          "label": "Off",
+          "set": {
+            "extras/achievements": "0"
+          }
+        }
+      ]
+    },
+    {
       "id": "sid_model",
       "label": "SID chip",
       "group": "Sound",

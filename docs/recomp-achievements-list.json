@@ -1,0 +1,160 @@
+{
+  "format": 1,
+  "game": "creatures-recomp",
+  "source": "events",
+  "versions": ">=0.1.3",
+  "voids": [],
+  "achievements": [
+    {
+      "id": 1,
+      "title": "Lilly Lakes",
+      "description": "Complete Lilly Lakes",
+      "points": 5,
+      "event": "lillylakes",
+      "type": "progression"
+    },
+    {
+      "id": 2,
+      "title": "Caves of Slime",
+      "description": "Complete the Caves of Slime",
+      "points": 5,
+      "event": "cavesofslime",
+      "type": "progression"
+    },
+    {
+      "id": 3,
+      "title": "Fuzzy Freed",
+      "description": "Rescue Fuzzy from the first torture screen",
+      "points": 10,
+      "event": "rescue1",
+      "type": "progression"
+    },
+    {
+      "id": 4,
+      "title": "Manic Meadows",
+      "description": "Complete Manic Meadows",
+      "points": 10,
+      "event": "manicmeadows",
+      "type": "progression"
+    },
+    {
+      "id": 5,
+      "title": "Piranha Ponds",
+      "description": "Complete Piranha Ponds",
+      "points": 10,
+      "event": "piranhaponds",
+      "type": "progression"
+    },
+    {
+      "id": 6,
+      "title": "Saw Mill Escape",
+      "description": "Rescue Fuzzy from the saw mill",
+      "points": 15,
+      "event": "rescue2",
+      "type": "progression"
+    },
+    {
+      "id": 7,
+      "title": "Gruesome Graveyard",
+      "description": "Complete the Gruesome Graveyard",
+      "points": 15,
+      "event": "gruesomegraveyard",
+      "type": "progression"
+    },
+    {
+      "id": 8,
+      "title": "Creepy Castle",
+      "description": "Complete the Creepy Castle",
+      "points": 15,
+      "event": "creepycastle",
+      "type": "progression"
+    },
+    {
+      "id": 9,
+      "title": "Last Rescue",
+      "description": "Rescue Fuzzy from the last torture screen",
+      "points": 25,
+      "event": "rescue3",
+      "type": "progression"
+    },
+    {
+      "id": 10,
+      "title": "Home at Last",
+      "description": "Reach the ending",
+      "points": 50,
+      "event": "ending",
+      "type": "win"
+    },
+    {
+      "id": 11,
+      "title": "Untouchable",
+      "description": "Complete a level without losing a life",
+      "points": 10,
+      "event": "untouchable"
+    },
+    {
+      "id": 12,
+      "title": "First Try",
+      "description": "Rescue Fuzzy without losing a life",
+      "points": 10,
+      "event": "firsttry"
+    },
+    {
+      "id": 13,
+      "title": "Clean Sweep",
+      "description": "Complete a whole world without losing a life",
+      "points": 25,
+      "event": "cleansweep"
+    },
+    {
+      "id": 14,
+      "title": "Iron Clyde",
+      "description": "Reach the ending without losing a life",
+      "points": 50,
+      "event": "ironclyde"
+    },
+    {
+      "id": 15,
+      "title": "By a Whisker",
+      "description": "Complete a level or torture screen on your last life",
+      "points": 10,
+      "event": "byawhisker"
+    },
+    {
+      "id": 16,
+      "title": "Top Hero",
+      "description": "Get onto today's top heroes",
+      "points": 10,
+      "event": "tophero"
+    },
+    {
+      "id": 17,
+      "title": "Number One",
+      "description": "Top today's top heroes",
+      "points": 25,
+      "event": "numberone"
+    },
+    {
+      "id": 18,
+      "title": "Persistence",
+      "description": "Play 10 games",
+      "points": 5,
+      "event": "persistence"
+    }
+  ],
+  "leaderboards": [
+    {
+      "id": 1,
+      "title": "High Score",
+      "description": "Score at the end of a game",
+      "format": "score"
+    },
+    {
+      "id": 2,
+      "title": "Fastest Game",
+      "description": "Whole game, new game to the ending",
+      "format": "millisecs",
+      "lower_is_better": true
+    }
+  ]
+}

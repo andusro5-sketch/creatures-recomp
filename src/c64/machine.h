@@ -117,6 +117,7 @@ extern u8 *machine_write_trace;
 extern FILE *machine_trace_out; extern long machine_trace_frame;   /* debug: instruction trace from a frame on */
 void machine_trace_ins(int kind);
 extern void (*machine_write_observer)(u16 a, u8 v);   /* optional: sees every CPU write (changes nothing) */
+extern void (*machine_write_watch)(u16 a, u8 v);      /* a second one, for the achievements (src/game/achievements.c) */
 extern u16 *machine_write_pc; extern unsigned long *machine_write_pc_count;   /* debug write attribution */
 extern u8 *machine_exec_image;         /* optional: instruction bytes as executed (64K) */
 extern unsigned long machine_exec_conflicts;

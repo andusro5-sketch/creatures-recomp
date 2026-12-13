@@ -20,6 +20,7 @@
 #include "c64/vic.h"
 #include "game/game.h"
 #include "game/hostio.h"
+#include "game/achievements.h"
 #include "game/recomp.h"
 #include "game/widescreen.h"
 #include "input.h"
@@ -272,6 +273,8 @@ int main(int argc, char **argv) {
     snprintf(ini, sizeof ini, "%screatures.ini", data);
     if (settings_load(ini, &cfg, &bad) < 0) settings_save_default(ini);
     snprintf(save_path, sizeof save_path, "%screatures_save.txt", data);
+    { char ap[1100]; snprintf(ap, sizeof ap, "%screatures_achievements.txt", data);
+      A.enabled = cfg.achievements; ach_init(ap, CREATURES_VERSION); }
     sid_model = cfg.sid_model;
 
     /* the window: the scale asked for, but no bigger than the screen; on a Steam Deck, or in its game mode, fullscreen */
@@ -412,6 +415,7 @@ int main(int argc, char **argv) {
             nsidw = 0;
             if (!intro) hostio_frame(cfg.unlimited_lives);
             if (machine_run_frame() < 0) break;
+            if (!intro) { A.enabled = cfg.achievements; ach_frame(cfg.unlimited_lives); }
             if (!intro && M.frame % 50 == 0) hiscores_watch(cfg.save_hiscores);
 
             /* audio: replay this frame's SID writes at their cycle positions */
@@ -438,6 +442,7 @@ int main(int argc, char **argv) {
             for (int y = VIC_FB_H - 16; y < VIC_FB_H - 3; y++) for (int x = cx - tw / 2 - 4; x < cx + tw / 2 + 4; x++) shown[y][x] = 0;
             font_draw(&shown[0][0], VIC_WFB_W, w, VIC_FB_H, cx - tw / 2, VIC_FB_H - 13, msg, 13, -1);
         }
+        if (!intro) ach_draw(&shown[0][0], VIC_WFB_W, w, VIC_FB_H, x0);
         if (menu.open) menu_draw(&menu, &cfg, &shown[0][0], VIC_WFB_W, w, VIC_FB_H, x0);
         SDL_Texture *use = cfg.crt && crt_tex ? crt_tex : tex;
         int lines = use == crt_tex ? VIC_FB_H * 3 : VIC_FB_H;

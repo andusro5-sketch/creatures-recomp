@@ -258,6 +258,7 @@ u8 *machine_exec_image;    /* optional: 64K array; the bytes of each executed in
 unsigned long machine_exec_conflicts; /* times an address was executed holding a different opcode than recorded */
 u8 *machine_write_trace;   /* optional: set to a 64K array; CPU writes mark the address */
 void (*machine_write_observer)(u16 a, u8 v);
+void (*machine_write_watch)(u16 a, u8 v);
 u16 *machine_write_pc;     /* optional debug: 64K array; the instruction address of the last CPU write to each byte */
 unsigned long *machine_write_pc_count; /* optional debug: 64K counters, writes made by the instruction at each address */
 static void wr(u16 a, u8 v) {
@@ -265,6 +266,7 @@ static void wr(u16 a, u8 v) {
     if (machine_write_pc) machine_write_pc[a] = M.opc;
     if (machine_write_pc_count) machine_write_pc_count[M.opc]++;
     if (machine_write_observer) machine_write_observer(a, v);
+    if (machine_write_watch) machine_write_watch(a, v);
     bus_write(a, v); clock1();
 }
 
