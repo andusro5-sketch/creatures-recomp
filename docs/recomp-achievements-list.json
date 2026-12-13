@@ -49,7 +49,7 @@
       "id": 6,
       "title": "Saw Mill Escape",
       "description": "Rescue Fuzzy from the saw mill",
-      "points": 15,
+      "points": 25,
       "event": "rescue2",
       "type": "progression"
     },
@@ -57,7 +57,7 @@
       "id": 7,
       "title": "Gruesome Graveyard",
       "description": "Complete the Gruesome Graveyard",
-      "points": 15,
+      "points": 10,
       "event": "gruesomegraveyard",
       "type": "progression"
     },
@@ -65,7 +65,7 @@
       "id": 8,
       "title": "Creepy Castle",
       "description": "Complete the Creepy Castle",
-      "points": 15,
+      "points": 10,
       "event": "creepycastle",
       "type": "progression"
     },
