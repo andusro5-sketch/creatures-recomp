@@ -28,6 +28,32 @@ static Ev ev[8192]; static int nev, iev;
 typedef struct { long frame; char path[256]; } Shot;
 static Shot shots[256]; static int nshot;
 typedef struct { long frame; u16 addr; u8 val; } Poke;
+/* -watch ADDR: print every write to ADDR with the instruction that made it (use with -noport for exact PCs) */
+static int watch_addr = -1; static long watch_frame;
+/* -press FRAME: fire (confirm) for 10 frames from FRAME, over the top of scripted or random play */
+static long press[64]; static int npress;
+/* -skip N (testing): N frames into each part, end it the way the game does: in play, the level-end timer ($1266, see
+ * $1490/$1C86); on a torture screen, its rescue flags (found by their code, below) */
+static long skip_every; static int skip_files = -1; static long skip_at;
+static void skip_part(long fr) {
+    if (!skip_every) return;
+    if (game_files_loaded != skip_files) { skip_files = game_files_loaded; skip_at = fr + skip_every; }
+    if (fr < skip_at) return;
+    /* torture screen: its loop sets an "over" flag (LDA $DC01 / AND #$80 / ... / LDA #$01 / STA over) and the
+     * end code checks a "rescued" flag (LDA $1288 / BEQ / LDA rescued / BEQ); the addresses differ per screen */
+    static const u8 loop[] = { 0xAD, 0x01, 0xDC, 0x29, 0x80, 0xD0 }, done[] = { 0xAD, 0x88, 0x12, 0xF0 };
+    int over = -1, rescued = -1;
+    for (int a = 0x8000; a < 0xAC00 && (over < 0 || rescued < 0); a++) {
+        if (over < 0 && !memcmp(&M.ram[a], loop, 6) && M.ram[a + 16] == 0xA9 && M.ram[a + 18] == 0x8D)
+            over = M.ram[a + 19] | M.ram[a + 20] << 8;
+        if (rescued < 0 && !memcmp(&M.ram[a], done, 4) && M.ram[a + 5] == 0xAD && M.ram[a + 8] == 0xF0)
+            rescued = M.ram[a + 6] | M.ram[a + 7] << 8;
+    }
+    if (over >= 0 && rescued >= 0) { M.ram[rescued] = 1; M.ram[over] = 1; }
+    else if (!M.ram[0x1266]) M.ram[0x1266] = 1;
+    skip_at = fr + 300;   /* not over yet (a screen waiting for fire, the shop): try again a bit later */
+}
+static void watch_write(u16 a, u8 v) { if (a == watch_addr) printf("watch: frame %ld pc $%04X wrote $%04X = $%02X\n", watch_frame, M.pc, a, v); }
 static Poke pokes[64]; static int npoke;
 static FILE *sidlog;
 
@@ -73,6 +99,9 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "-trace") && i + 2 < argc) { machine_trace_frame = atol(argv[++i]); machine_trace_out = fopen(argv[++i], "w"); }
         else if (!strcmp(argv[i], "-dumpram") && i + 1 < argc) dumpram = argv[++i];
         else if (!strcmp(argv[i], "-report") && i + 1 < argc) report = argv[++i];
+        else if (!strcmp(argv[i], "-press") && i + 1 < argc && npress < 64) press[npress++] = atol(argv[++i]);
+        else if (!strcmp(argv[i], "-skip") && i + 1 < argc) skip_every = atol(argv[++i]);
+        else if (!strcmp(argv[i], "-watch") && i + 1 < argc) watch_addr = (int)strtol(argv[++i], 0, 16);
         else if (!strcmp(argv[i], "-p") && i + 1 < argc && npoke < 64) { unsigned a, v; long fr; if (sscanf(argv[++i], "%ld:%x=%x", &fr, &a, &v) == 3) { pokes[npoke].frame = fr; pokes[npoke].addr = (u16)a; pokes[npoke].val = (u8)v; npoke++; } }
         else { fprintf(stderr, "unknown option %s\n", argv[i]); return 1; }
     }
@@ -91,7 +120,9 @@ int main(int argc, char **argv) {
     vic_reset();
     H.end_of_line = vic_end_of_line; H.sid_write = sid_write; H.trap = trap;
     InputDevice d = {0};
+    if (watch_addr >= 0) machine_write_observer = watch_write;
     for (long fr = 0; fr < frames; fr++) {
+        watch_frame = fr;
         while (iev < nev && ev[iev].frame <= fr) {
             memset(&d, 0, sizeof d);
             for (char *c = ev[iev].btn; *c; c++) switch (*c) {
@@ -106,8 +137,10 @@ int main(int argc, char **argv) {
                 memset(&d, 0, sizeof d); unsigned r = rseed;
                 d.dpad_right = (r & 3) != 0; d.dpad_left = (r & 3) == 0; d.btn_jump = (r >> 2) % 4 == 0; d.btn_shoot = (r >> 5) % 3 == 0;
                 d.btn_confirm = (r >> 8) % 7 == 0; d.dpad_down = (r >> 14) % 9 == 0; hold = 1 + (r >> 17) % 6; } }
-        input_update(&d);
+        { InputDevice dp = d; for (int k = 0; k < npress; k++) if (fr >= press[k] && fr < press[k] + 10) dp.btn_confirm = 1;
+          input_update(&dp); }
         for (int k = 0; k < npoke; k++) if (pokes[k].frame == fr) M.ram[pokes[k].addr] = pokes[k].val;
+        skip_part(fr);
         hostio_frame(lives);
         if (machine_run_frame() < 0 || trapped) { fprintf(stderr, "stopped at frame %ld\n", fr); return 2; }
         for (int k = 0; k < nshot; k++) if (shots[k].frame == fr) write_ppm(shots[k].path);

@@ -15,6 +15,9 @@ static int native_cassette_load(void) {
     int file = M.x;
     if (file == 1 && game_start_file > 1 && game_start_file < TAPE_FILES) {   /* testing: start further on (once) */
         file = game_start_file; game_start_file = -1;
+        /* what playing through would have left in memory: every file before it, in order (small files such as
+         * the shop only load over the top of the world before them) */
+        for (int f = 1; f < file; f++) tape_file_apply(tape_assets, f);
         M.x = (u8)file; M.ram[0x12A2] = (u8)file;
     }
     if (file >= TAPE_FILES) file = TAPE_FILES - 1;

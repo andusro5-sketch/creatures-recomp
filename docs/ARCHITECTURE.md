@@ -143,9 +143,33 @@ Collect coverage and code images of many situations, generate, and check:
 
 The check runs each situation twice, once pure 6502 and once recompiled, and compares the whole 64K RAM afterwards.
 The situations are the title and high scores, the first world with several random players, long games with unlimited
-lives, game over, the game's own pause, the third world and the last file. Every line must say `0 diff`. With the
-coverage above, 99.5-100% of executed instructions run natively. `-file N` (start from side B file N) reaches some
-later files for testing, but not all of them: some expect what the files before them left in memory.
+lives, game over, the game's own pause, the third world, the last file, and two full play-throughs from the first
+world to the ending (`allparts_*`). Every line must say `0 diff`. With the coverage above, about 97.5% of executed
+instructions run natively in the first world and 82-83% over a whole game. `-verify` over a full play-through:
+0 mismatches.
+
+### How the game moves through its parts
+The side B file number at `$12A2` is the game's progress: 1 on a new game (`$186B`), one more after each part
+(`INC $12A2` at `$14B5`), and back to the title after the last one. Each world is two levels, with visits to the
+witch's shop between parts, then a torture screen: files 1-3 are world 1 (Lilly Lakes, then the Caves of Slime, then the first
+torture screen), 4-6 world 2 (ending in the saw mill), 7-9 world 3, and file 10 is the ending (the walk home to the
+cottage). Seen by playing through with `-skip` (below); every part draws correctly, in widescreen too (the shop and
+torture screens stay at the original width).
+
+- A level ends at `$1490`: when the scroll position `$1273` reaches the end of the level map (`$8B95` - 3) and
+  `$8F0C` is 1, it sets a 60-frame timer at `$1266`. When the timer runs out (`$1C86`) the game jumps to `$14AF`,
+  which loads the next part.
+- A torture screen runs its own loop (at `$8260` on the first, `$8313` on the saw mill). Rescuing Fuzzy sets a
+  "rescued" flag (`$8054` on the first, `$8081` on the saw mill), the loop's end flag takes it to a "well done"
+  sequence (`$9E69`), and a fire press there (`$9ED1`) moves on to the next part, or to game over with no lives left.
+
+Testing options in `creatures-headless` (none of them change the game):
+- `-skip N`: N frames into each part, end it the way the game does: the level timer in play, the rescue flags on a
+  torture screen (found by their code, so every torture screen works). With `-lives` this plays the whole game.
+- `-file N`: start from side B file N (files 1 to N-1 are loaded first, as playing would have). Files that expect
+  what the parts before them did (the shop, the torture screens) crash this way on both cores; use `-skip` for those.
+- `-watch ADDR`: print every write to ADDR with the instruction after it (exact with `-noport`).
+- `-press FRAME`: fire for 10 frames from FRAME, over scripted or random play.
 
 ## Input
 The game reads the joystick in several places. The runtime picks the input context from the address of the reading
