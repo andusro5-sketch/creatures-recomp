@@ -15,6 +15,7 @@ list() {
   echo "pause|2600|-i $P"
   for s in 1 2 3; do echo "world3_$s|9000|-i $S -file 7 -r $((s+30))"; done
   for s in 1 2; do echo "file10_$s|6000|-i $S -file 10 -r $((s+40))"; done
+  echo "music_on|9000|-i $S -r 1 -music 1"                  # music in the levels on (the port's setting)
   echo "allparts_1|24000|-i $S -r 5 -lives -skip 1500"     # every part, start to ending (-skip ends each part)
   echo "allparts_2|26000|-i $S -r 7 -lives -skip 2200"
 }

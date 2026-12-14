@@ -15,6 +15,7 @@ typedef struct {
     int unlimited_lives;                   /* [game] a lost life is given back */
     int sid_model;                         /* [sound] 6581 or 8580 */
     int volume;                            /* [sound] 0..100 % */
+    int music;                             /* [sound] music in the levels (the game's own switch on "get ready") */
     int fullscreen, scale, crt, integer_scale;   /* [window] */
     int widescreen;                        /* [window] 1 = 16:9, more of the level at the sides */
     int intro;                             /* [extras] the cassette's loading screen and music at start */

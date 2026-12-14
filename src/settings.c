@@ -17,7 +17,7 @@ void settings_default(Settings *s) {
         snprintf(s->keys[i], SETTINGS_LIST, "%s", default_keys[i]);
         snprintf(s->pad[i], SETTINGS_LIST, "%s", default_pad[i]);
     }
-    s->stick_deadzone = 8000; s->up_jumps = 1; s->unlimited_lives = 0; s->sid_model = 6581; s->volume = 100;
+    s->stick_deadzone = 8000; s->up_jumps = 1; s->unlimited_lives = 0; s->sid_model = 6581; s->volume = 100; s->music = 1;
     s->fullscreen = 0; s->scale = 3; s->crt = 0; s->integer_scale = 0; s->widescreen = 0; s->intro = 1; s->save_hiscores = 1; s->achievements = 1;
 }
 
@@ -62,6 +62,7 @@ int settings_load(const char *path, Settings *s, int *bad) {
         } else if (!strcmp(section, "sound")) {
             if (!strcmp(k, "sid_model")) { s->sid_model = atoi(v) == 8580 ? 8580 : 6581; known = 1; }
             if (!strcmp(k, "volume")) { s->volume = clampi(strtol(v, 0, 10), 0, 100); known = 1; }
+            if (!strcmp(k, "music")) { s->music = flag(v); known = 1; }
         } else if (!strcmp(section, "extras")) {
             if (!strcmp(k, "intro")) { s->intro = flag(v); known = 1; }
             if (!strcmp(k, "save_hiscores")) { s->save_hiscores = flag(v); known = 1; }
@@ -108,7 +109,9 @@ int settings_save(const char *path, const Settings *d) {
                d->up_jumps, d->unlimited_lives);
     fprintf(f, "[sound]\n"
                "; 6581 (original C64, what the music was written for) or 8580 (C64C). F10 switches.\nsid_model = %d\n"
-               "; 0..100\nvolume = %d\n\n", d->sid_model, d->volume);
+               "; 0..100\nvolume = %d\n"
+               "; music in the levels (1) or sound effects only (0). Left/right on a \"get ready\" screen also switches it.\nmusic = %d\n\n",
+               d->sid_model, d->volume, d->music);
     fprintf(f, "[window]\n"
                "; F11 or Alt+Enter switches\nfullscreen = %d\n"
                "; window size at start\nscale = %d\n"

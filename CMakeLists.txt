@@ -36,7 +36,7 @@ add_library(creatures_core STATIC
   src/game/boot_tape.c src/game/hostio.c src/game/widescreen.c src/game/achievements.c src/game/recomp_rt.c ${CREATURES_RECOMP_SRC}
   src/hud/font.c src/frontend/menu.c src/input.c src/settings.c)
 target_include_directories(creatures_core PUBLIC src)
-set(CREATURES_VERSION "0.1.4")
+set(CREATURES_VERSION "0.1.5")
 target_compile_definitions(creatures_core PUBLIC CREATURES_VERSION="${CREATURES_VERSION}")
 if(CREATURES_RECOMP_SRC STREQUAL "src/game/recomp_gen.c" AND NOT MSVC)
   set_source_files_properties(src/game/recomp_gen.c PROPERTIES COMPILE_OPTIONS "-Wno-unused-label;-Wno-unused-variable")

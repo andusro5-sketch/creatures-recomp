@@ -3,10 +3,10 @@
 #include <stdio.h>
 #include <string.h>
 
-enum { IT_RESUME, IT_LIVES, IT_UPJUMP, IT_WIDE, IT_CRT, IT_INTSCALE, IT_FULLSCREEN, IT_SID, IT_VOLUME, IT_INTRO, IT_HISCORE, IT_ACH,
+enum { IT_RESUME, IT_LIVES, IT_UPJUMP, IT_WIDE, IT_CRT, IT_INTSCALE, IT_FULLSCREEN, IT_SID, IT_VOLUME, IT_MUSIC, IT_INTRO, IT_HISCORE, IT_ACH,
        IT_RESET, IT_QUIT, IT_COUNT };
 static const char *const labels[IT_COUNT] = { "RESUME", "UNLIMITED LIVES", "UP ON STICK JUMPS", "WIDESCREEN", "CRT FILTER", "INTEGER SCALING",
-    "FULLSCREEN", "SID CHIP", "VOLUME", "LOADING SCREEN", "KEEP HIGH SCORES", "ACHIEVEMENTS", "RESTART GAME", "QUIT" };
+    "FULLSCREEN", "SID CHIP", "VOLUME", "MUSIC", "LOADING SCREEN", "KEEP HIGH SCORES", "ACHIEVEMENTS", "RESTART GAME", "QUIT" };
 
 void menu_open(Menu *m) { m->open = 1; m->sel = 0; m->repeat = 0; m->armed = -1; }
 
@@ -20,6 +20,7 @@ static void value(const Settings *s, int i, char *o, int n) {
     case IT_INTSCALE: snprintf(o, (size_t)n, "%s", s->integer_scale ? "ON" : "OFF"); break;
     case IT_FULLSCREEN: snprintf(o, (size_t)n, "%s", s->fullscreen ? "ON" : "OFF"); break;
     case IT_SID: snprintf(o, (size_t)n, "%d", s->sid_model); break;
+    case IT_MUSIC: snprintf(o, (size_t)n, "%s", s->music ? "ON" : "OFF"); break;
     case IT_VOLUME: snprintf(o, (size_t)n, "%d%%", s->volume); break;
     case IT_INTRO: snprintf(o, (size_t)n, "%s", s->intro ? "ON" : "OFF"); break;
     case IT_HISCORE: snprintf(o, (size_t)n, "%s", s->save_hiscores ? "ON" : "OFF"); break;
@@ -37,6 +38,7 @@ static int change(Settings *s, int i, int dir) {
     case IT_INTSCALE: s->integer_scale ^= 1; return MENU_CHANGED;
     case IT_FULLSCREEN: s->fullscreen ^= 1; return MENU_CHANGED;
     case IT_SID: s->sid_model = s->sid_model == 6581 ? 8580 : 6581; return MENU_CHANGED;
+    case IT_MUSIC: s->music ^= 1; return MENU_CHANGED;
     case IT_VOLUME: s->volume += (dir ? dir : 1) * 10; if (s->volume > 100) s->volume = dir ? 100 : 0; if (s->volume < 0) s->volume = 0; return MENU_CHANGED;
     case IT_INTRO: s->intro ^= 1; return MENU_CHANGED;
     case IT_HISCORE: s->save_hiscores ^= 1; return MENU_CHANGED;

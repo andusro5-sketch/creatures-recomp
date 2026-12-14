@@ -8,9 +8,25 @@
 /* Read sites (original cassette): $11AF is the player's control during play (all bits). Everything else - fire on
  * the title ($FF71) and on the "get ready" screens ($383E), left/right for the music switch there ($3AAD, $3AB8),
  * and the idle-stick check before the pause key ($2630, $2640) - gets the screen context. */
+/* Music in the levels: the game keeps it in $12B4 (0 off, 1 on) and sets it to 0 at the start of every stage
+ * ($37A6), so each "get ready" screen starts with music off and left/right there ($3AAD, $3AB8) switch it; a level
+ * plays its music if it is on ($1AE9). hostio_music >= 0: when a "get ready" screen starts (its first read at $3AAD),
+ * the switch is set to it; while the screen is up, the player's left/right choice is kept in it for the next stage.
+ * -1 leaves the game as it was. */
+int hostio_music = -1;
+static long music_seen = -10;
 static u8 read_joy2(u16 pc) {
     if (pc == 0x11AF) return input_joy_gameplay();
+    if (pc == 0x3AAD && hostio_music >= 0) {
+        if ((long)M.frame - music_seen > 2) M.ram[GAME_MUSIC] = (u8)hostio_music;   /* a new "get ready" screen */
+        else hostio_music = M.ram[GAME_MUSIC] ? 1 : 0;                              /* the player's left/right */
+        music_seen = (long)M.frame;
+    }
     return input_joy_menu();
+}
+void hostio_set_music(int on) {   /* from the settings: on a "get ready" screen at once, otherwise from the next stage */
+    hostio_music = on ? 1 : 0;
+    if ((long)M.frame - music_seen <= 2) M.ram[GAME_MUSIC] = (u8)hostio_music;
 }
 
 /* C64 keyboard: the game reads only RUN/STOP (column 7, row 7) for its pause, at $2639. */

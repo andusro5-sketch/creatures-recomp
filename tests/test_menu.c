@@ -15,6 +15,7 @@ int main(int argc, char **argv) {
     press(&m, &s, down); press(&m, &s, ok); CHECK(s.crt == 1);                                   /* crt */
     for (int i = 0; i < 4; i++) press(&m, &s, down);                                              /* -> volume */
     press(&m, &s, left); CHECK(s.volume == 90); press(&m, &s, right); press(&m, &s, right); CHECK(s.volume == 100);
+    CHECK(s.music == 1); press(&m, &s, down); press(&m, &s, ok); CHECK(s.music == 0);            /* music: on by default */
     press(&m, &s, down); press(&m, &s, ok); CHECK(s.intro == 0);                                 /* loading screen */
     press(&m, &s, down); press(&m, &s, ok); CHECK(s.save_hiscores == 0);                         /* keep high scores */
     press(&m, &s, down); press(&m, &s, ok); CHECK(s.achievements == 0);                          /* achievements */

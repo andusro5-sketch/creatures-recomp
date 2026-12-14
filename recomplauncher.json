@@ -426,6 +426,29 @@
       }
     },
     {
+      "id": "music",
+      "label": "Music in the levels",
+      "group": "Sound",
+      "help": "The game starts each stage with its music off; on, it plays the level music. Left and right on a \"get ready\" screen switch it too, and the port remembers that.",
+      "defaults": {
+        "sound/music": "1"
+      },
+      "choices": [
+        {
+          "label": "On",
+          "set": {
+            "sound/music": "1"
+          }
+        },
+        {
+          "label": "Off (sound effects only)",
+          "set": {
+            "sound/music": "0"
+          }
+        }
+      ]
+    },
+    {
       "id": "keyboard",
       "label": "Keyboard",
       "group": "Controls",

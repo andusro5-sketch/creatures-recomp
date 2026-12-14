@@ -276,6 +276,7 @@ int main(int argc, char **argv) {
     { char ap[1100]; snprintf(ap, sizeof ap, "%screatures_achievements.txt", data);
       A.enabled = cfg.achievements; ach_init(ap, CREATURES_VERSION); }
     sid_model = cfg.sid_model;
+    hostio_music = cfg.music;
 
     /* the window: the scale asked for, but no bigger than the screen; on a Steam Deck, or in its game mode, fullscreen */
     int win_scale = cfg.scale, wbase = cfg.widescreen ? 480 : 360;
@@ -396,6 +397,7 @@ int main(int argc, char **argv) {
                 SDL_RenderSetIntegerScale(ren, cfg.integer_scale ? SDL_TRUE : SDL_FALSE);
                 SDL_SetWindowFullscreen(win, cfg.fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
                 input_cfg.up_jumps_in_play = cfg.up_jumps;
+                if (cfg.music != hostio_music) hostio_set_music(cfg.music);
                 if (cfg.sid_model != sid_model) { sid_model = cfg.sid_model; resid_destroy(sid); sid = resid_create(PAL_CPU_HZ, SAMPLE_RATE, sid_model);
                     for (int rr = 0; rr < 25; rr++) resid_write(sid, (u8)rr, M.sid[rr]); }
             }
@@ -414,6 +416,7 @@ int main(int argc, char **argv) {
         if (!menu.open) {
             nsidw = 0;
             if (!intro) hostio_frame(cfg.unlimited_lives);
+            if (hostio_music >= 0 && hostio_music != cfg.music) { cfg.music = hostio_music; settings_save(ini, &cfg); }   /* left/right on "get ready" */
             if (machine_run_frame() < 0) break;
             if (!intro) { A.enabled = cfg.achievements; ach_frame(cfg.unlimited_lives); }
             if (!intro && M.frame % 50 == 0) hiscores_watch(cfg.save_hiscores);

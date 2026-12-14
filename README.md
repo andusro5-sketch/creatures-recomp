@@ -16,7 +16,8 @@ Productions).
   [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)).
 - **Instant loading:** the game's tape loader is replaced by a native one that writes exactly what the original
   writes, so levels load instantly. There's no rewinding and no side B prompts.
-- **Sound:** reSID, the reference SID chip emulation (6581 or 8580).
+- **Sound:** reSID, the reference SID chip emulation (6581 or 8580). Music in the levels is on from the start (the
+  original starts each stage with it off); right / left on a "get ready" screen or MUSIC in the pause menu switch it.
 - **Modern controls:** any controller or keyboard, with jump and shoot on buttons, all remappable in
   `creatures.ini` (see [`docs/CONTROLS.md`](docs/CONTROLS.md)).
 - **Widescreen** 16:9 (on/off): more of the level at the sides, drawn from the game's own level map. The game
