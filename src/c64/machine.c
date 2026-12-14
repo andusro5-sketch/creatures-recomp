@@ -197,20 +197,24 @@ static u8 io_read(u16 a) {
     return 0xFF;
 }
 /* VSP (DMA delay): a $D011 write that makes the current line a badline after the character fetches would have
- * begun (VIC cycle 15) starts them late, and the whole screen is shown shifted along the 1K video matrix (and
- * colour RAM). Creatures scrolls this way. The CPU writes $D011 in the second half of VIC cycle c+1 (line_cycle c);
- * the VIC reads in the first half of a cycle, so the first character it shows from the late badline is in cycle
- * c+2: the character shown at row r, column x is matrix[(40r + x + 54 - c) & 1023]. Checked against the game: it
- * keeps exactly the 39 columns this shows in step with its level map, in every frame and at every fine-scroll
- * position (one more makes the right-hand column stale, which on a real C64 would be a strip of rubbish at the
- * right edge). Until 0.1.4 this was one character more, so the scenery sat 8 pixels left of where the game has it.
+ * begun starts them late, and the whole screen is shown shifted along the 1K video matrix (and colour RAM).
+ * Creatures scrolls this way. Written at line_cycle c, the character shown at row r, column x is
+ * matrix[(40r + x + 53 - c) & 1023], for c = 13..53 (shifts 40..0; the game uses all of them).
+ *
+ * The authority is the game's own collision code ($2B62-$2BD2): it finds the screen cell under Clyde as his
+ * screen column plus ($120F - 39), wrapping into the next row, and its scroll timing ($237B/$23A5) writes $D011 at
+ * line_cycle 53 - $0F; ($120F - 39) is $0F. So the shift the game draws its collision against is 53 - c. With it
+ * the drawn ground is the ground Clyde stands on (checked over whole games: the two agree in every frame but the
+ * odd one where the game updates its two counters a frame apart), and every visible column matches the level map
+ * at every fine-scroll position. History: 0.1.3 and earlier used 55 - c (2 characters off), 0.1.4-0.1.5 54 - c (1
+ * off; also no shift at all for $0F = 40, a frame drawn a row out, which made widescreen drop to 4:3 for it).
  * The renderer applies the shift; the CPU's timing is not changed by this. */
 int machine_vsp_chars;
 static void vsp_check(u8 v) {
     int c = M.line_cycle, ras = M.raster;
-    if (!M.den_latch || ras < 0x30 || ras > 0xF7 || c < 15 || c > 54) return;
+    if (!M.den_latch || ras < 0x30 || ras > 0xF7 || c < 13 || c > 53) return;
     int was = (ras & 7) == (M.vic[0x11] & 7), now = (ras & 7) == (v & 7);
-    if (now && !was) machine_vsp_chars = 54 - c;
+    if (now && !was) machine_vsp_chars = 53 - c;
 }
 VicWrite vic_wlog[VIC_WLOG_MAX];
 int vic_wlog_n;

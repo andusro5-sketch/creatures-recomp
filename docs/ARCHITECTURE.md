@@ -12,19 +12,25 @@ Creatures scrolls with VSP (variable screen position, "DMA delay"). Each frame, 
 `$D011` so that the line becomes a badline after the VIC's character fetches would normally have begun. That
 starts the fetches late, and the whole screen is shown shifted along the 1K video matrix (colour RAM too). So
 the game only draws the one new column per character step instead of copying the screen. The cycle of that write
-sets the shift: written at `line_cycle` c (the CPU writes in the second half of VIC cycle c+1; the VIC reads in
-the first half of a cycle, so its first late fetch is in cycle c+2), the character shown at row r, column x is
-`matrix[(40r + x + 54 - c) mod 1024]`.
+sets the shift: written at `line_cycle` c, the character shown at row r, column x is
+`matrix[(40r + x + 53 - c) mod 1024]`, for c = 13..53 (shifts 40..0; the game uses all 41).
 
-How that is checked: matching the screen against the level map alone cannot catch a constant error (any constant
-still matches the map at some column). The edges can. The game keeps 40 columns of the matrix in step with its map
-and only 39 are visible in 38-column mode; with this formula every visible column (0 to 38) matches the map in every
-frame and at every fine-scroll position, and the never-visible column 39 is the one not yet written. Up to 0.1.3
-the constant was 55, one more: the partly visible column 38 was stale in every frame (on a real C64 that would be a
-strip of rubbish at the right edge) and the whole playfield was drawn 8 pixels left of where the game has it, so
-Clyde seemed to stand beside ledges and on ground that was not there. The game agrees: over a 12,000-frame walk,
-the frames in which Clyde stands still with at least half his feet over drawn ground went up by 103 (104 frames
-supported only with 54, 1 only with 55). The core records the shift (`machine_vsp_chars`) and the renderer applies it
+The authority is the game itself. Its collision code (`$2B62`-`$2BD2`) finds the screen cell under Clyde as his
+screen column, (x - fine scroll - 24) / 8, plus `$120F` - 39, wrapping into the next row; its scroll timing
+(`$237B`/`$23A5`) writes `$D011` at line_cycle 53 - `$0F`, and `$120F` - 39 is `$0F`. So the shift the game checks
+ground against is 53 - c, and drawing anything else puts the ground somewhere other than where Clyde stands. With
+53 the two agree in every scrolling frame of whole play-throughs, except the odd single frame where the game
+updates its two counters a frame apart, and every visible column matches the level map at every fine-scroll
+position.
+
+What went wrong before, for the record. Matching the screen against the level map cannot catch a constant error,
+and neither can the edges by themselves: the game keeps 40 matrix columns in step and only 39 are visible, so the
+edges allow two shifts, and they only ruled out 55. 0.1.3 and earlier used 55 - c (2 characters off), 0.1.4 and
+0.1.5 used 54 - c (1 off), chosen from a reading of the VIC timing and a "feet over drawn ground" count that, it
+turned out, could not see a one-character error on slopes; a player's report (Clyde standing in the air on a
+slope) showed it. 54 - c also left `$0F` = 40 (write at line_cycle 13) outside the range it accepted, so that scroll
+position was drawn a whole row out, which made widescreen lose its match and drop to 4:3 for that moment.
+The core records the shift (`machine_vsp_chars`) and the renderer applies it
 (`tests/test_vsp.c`). The CPU's timing is unchanged: the badline started mid-line does not stall it in this core,
 as before.
 

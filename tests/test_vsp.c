@@ -10,10 +10,10 @@ static void at(int raster, int cycle) { M.raster = raster; M.line_cycle = cycle;
 int main(void) {
     machine_reset(); bus_write(0, 0x2F); bus_write(1, 0x35);
     M.den_latch = 1; M.vic[0x11] = 0x1B;                       /* yscroll 3 */
-    at(50, 39); bus_write(0xD011, 0x12);                       /* line 50 & 7 = 2: badline from VIC cycle 40, shown from 41 */
-    CHECK(machine_vsp_chars == 15);
+    at(50, 39); bus_write(0xD011, 0x12);                       /* line 50 & 7 = 2: shift 53 - 39 */
+    CHECK(machine_vsp_chars == 14);
     at(50, 43); bus_write(0xD011, 0x1B);                       /* back: not a new badline, shift kept */
-    CHECK(machine_vsp_chars == 15);
+    CHECK(machine_vsp_chars == 14);
     machine_vsp_chars = 0; M.vic[0x11] = 0x1B;
     at(50, 10); bus_write(0xD011, 0x12);                       /* before the fetches would begin: no shift */
     CHECK(machine_vsp_chars == 0);
@@ -22,9 +22,11 @@ int main(void) {
     M.vic[0x11] = 0x1A; at(50, 30); bus_write(0xD011, 0x12);   /* already a badline: no shift */
     CHECK(machine_vsp_chars == 0);
     M.vic[0x11] = 0x1B; at(50, 30); bus_write(0xD011, 0x12);
-    CHECK(machine_vsp_chars == 24);
-    M.vic[0x11] = 0x1B; at(50, 15); bus_write(0xD011, 0x12);   /* the earliest: 39 characters along */
-    CHECK(machine_vsp_chars == 39);
+    CHECK(machine_vsp_chars == 23);
+    M.vic[0x11] = 0x1B; at(50, 15); bus_write(0xD011, 0x12);
+    CHECK(machine_vsp_chars == 38);
+    M.vic[0x11] = 0x1B; at(50, 13); bus_write(0xD011, 0x12);   /* the earliest the game uses ($0F = 40): a whole row */
+    CHECK(machine_vsp_chars == 40);
     /* the next frame starts unshifted */
     at(PAL_LINES - 1, PAL_CYCLES_PER_LINE - 1); M.vic[0x11] = 0x1B;
     machine_tick();
