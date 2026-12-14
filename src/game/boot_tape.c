@@ -11,7 +11,21 @@
 static const TapeAssets *tape_assets;
 int game_files_loaded, game_last_file = -1, game_start_file = -1;
 
+/* The game shows its "LOADING x.y" screen (a picture of the island) while a file comes off the tape. The native
+ * load is instant, so that screen only flashed by. game_load_hold_frames > 0 keeps it up that long: the file is
+ * applied at once (so the screen's status line reads "LOADING", not the original's "rewind side B" prompt), then
+ * the hook keeps the program counter on $14D3, returning a line's worth of cycles each time, so the frame,
+ * interrupts and music go on as they would while the original loader read the tape; after that it continues where
+ * the loaded program does. game_load_skip, if set, ends the wait early (fire). */
+int game_load_hold_frames;
+int (*game_load_skip)(void);
+static long hold_until = -1; static u16 hold_pc;
 static int native_cassette_load(void) {
+    if (hold_until >= 0) {   /* waiting on the "LOADING" screen; the file is already in */
+        if ((long)M.frame < hold_until && !(game_load_skip && game_load_skip())) return 63;
+        hold_until = -1; M.pc = hold_pc;
+        return 6;
+    }
     int file = M.x;
     if (file == 1 && game_start_file > 1 && game_start_file < TAPE_FILES) {   /* testing: start further on (once) */
         file = game_start_file; game_start_file = -1;
@@ -23,6 +37,7 @@ static int native_cassette_load(void) {
     if (file >= TAPE_FILES) file = TAPE_FILES - 1;
     tape_file_apply(tape_assets, file);
     game_files_loaded++; game_last_file = file;
+    if (game_load_hold_frames > 0) { hold_pc = M.pc; M.pc = TAPE_LOADER_ENTRY; hold_until = (long)M.frame + game_load_hold_frames; }
     return 6;
 }
 
@@ -34,5 +49,5 @@ void game_boot_tape(const TapeAssets *A) {
     memset(machine_hooks, 0, sizeof machine_hooks);
     kernal_install();                       /* only active while the KERNAL is banked in */
     machine_set_hook(TAPE_LOADER_ENTRY, native_cassette_load);
-    game_files_loaded = 0; game_last_file = -1; game_start_file = -1;
+    game_files_loaded = 0; game_last_file = -1; game_start_file = -1; hold_until = -1;
 }

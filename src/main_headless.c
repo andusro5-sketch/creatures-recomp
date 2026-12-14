@@ -102,6 +102,7 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "-report") && i + 1 < argc) report = argv[++i];
         else if (!strcmp(argv[i], "-press") && i + 1 < argc && npress < 64) press[npress++] = atol(argv[++i]);
         else if (!strcmp(argv[i], "-ach")) ach_verbose = 1;
+        else if (!strcmp(argv[i], "-hold") && i + 1 < argc) game_load_hold_frames = atoi(argv[++i]);   /* the SDL front end's loading-screen wait */
         else if (!strcmp(argv[i], "-music") && i + 1 < argc) hostio_music = atoi(argv[++i]) ? 1 : 0;
         else if (!strcmp(argv[i], "-skip") && i + 1 < argc) skip_every = atol(argv[++i]);
         else if (!strcmp(argv[i], "-watch") && i + 1 < argc) watch_addr = (int)strtol(argv[++i], 0, 16);

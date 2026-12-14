@@ -30,6 +30,13 @@
 #include "frontend/menu.h"
 #include "hud/font.h"
 #include "frontend/icon_data.h"
+/* fire on a fresh press ends the wait on the game's "LOADING" screen (game_load_hold_frames) */
+static int load_skip(void) {
+    static int was = 1;
+    int now = !(input_joy_menu() & 0x10);
+    int press = now && !was; was = now;
+    return press;
+}
 
 #define TITLE "Creatures"
 void platform_input_open(void);
@@ -277,6 +284,8 @@ int main(int argc, char **argv) {
       A.enabled = cfg.achievements; ach_init(ap, CREATURES_VERSION); }
     sid_model = cfg.sid_model;
     hostio_music = cfg.music;
+    game_load_hold_frames = cfg.loading_seconds * 50;   /* PAL frames */
+    game_load_skip = load_skip;
 
     /* the window: the scale asked for, but no bigger than the screen; on a Steam Deck, or in its game mode, fullscreen */
     int win_scale = cfg.scale, wbase = cfg.widescreen ? 480 : 360;

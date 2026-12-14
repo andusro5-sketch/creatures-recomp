@@ -26,6 +26,8 @@ Productions).
   high-score and fastest-game leaderboards in RecompLauncher (see below).
 - **Extras** (all optional): unlimited lives, today's top heroes kept between sessions, a pause menu, a CRT filter,
   integer scaling, and the cassette's loading screen (see below).
+- **The game's "LOADING" screens** (the island map before each stage) stay up for 3 seconds, as they did while the
+  tape loaded, instead of flashing past; fire skips one. `loading_seconds` under `[extras]` sets it (0 = at once).
 
 ## Playing (Windows)
 

@@ -342,6 +342,22 @@
       ]
     },
     {
+      "id": "loading_seconds",
+      "label": "\"Loading\" screen",
+      "group": "Extras",
+      "help": "How many seconds the game's own LOADING screen (the island map) stays up before each stage. The original showed it while the tape loaded; 0 loads at once. Fire skips it.",
+      "defaults": {
+        "extras/loading_seconds": "3"
+      },
+      "slider": {
+        "key": "extras/loading_seconds",
+        "min": 0,
+        "max": 10,
+        "step": 1,
+        "format": "%g s"
+      }
+    },
+    {
       "id": "save_hiscores",
       "label": "Keep high scores",
       "group": "Extras",

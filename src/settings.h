@@ -19,6 +19,7 @@ typedef struct {
     int fullscreen, scale, crt, integer_scale;   /* [window] */
     int widescreen;                        /* [window] 1 = 16:9, more of the level at the sides */
     int intro;                             /* [extras] the cassette's loading screen and music at start */
+    int loading_seconds;                   /* [extras] how long the game's "LOADING x.y" screen stays up, 0..10 */
     int save_hiscores;                     /* [extras] keep "today's top heroes" between sessions */
     int achievements;                      /* [extras] the port's achievements (and RecompLauncher's) */
 } Settings;

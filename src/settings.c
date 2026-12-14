@@ -18,7 +18,7 @@ void settings_default(Settings *s) {
         snprintf(s->pad[i], SETTINGS_LIST, "%s", default_pad[i]);
     }
     s->stick_deadzone = 8000; s->up_jumps = 1; s->unlimited_lives = 0; s->sid_model = 6581; s->volume = 100; s->music = 1;
-    s->fullscreen = 0; s->scale = 3; s->crt = 0; s->integer_scale = 0; s->widescreen = 0; s->intro = 1; s->save_hiscores = 1; s->achievements = 1;
+    s->fullscreen = 0; s->scale = 3; s->crt = 0; s->integer_scale = 0; s->widescreen = 0; s->intro = 1; s->loading_seconds = 3; s->save_hiscores = 1; s->achievements = 1;
 }
 
 static char *trim(char *p) {
@@ -65,6 +65,7 @@ int settings_load(const char *path, Settings *s, int *bad) {
             if (!strcmp(k, "music")) { s->music = flag(v); known = 1; }
         } else if (!strcmp(section, "extras")) {
             if (!strcmp(k, "intro")) { s->intro = flag(v); known = 1; }
+            if (!strcmp(k, "loading_seconds")) { s->loading_seconds = clampi(strtol(v, 0, 10), 0, 10); known = 1; }
             if (!strcmp(k, "save_hiscores")) { s->save_hiscores = flag(v); known = 1; }
             if (!strcmp(k, "achievements")) { s->achievements = flag(v); known = 1; }
         } else if (!strcmp(section, "window")) {
@@ -121,10 +122,12 @@ int settings_save(const char *path, const Settings *d) {
                d->fullscreen, d->scale, d->crt, d->integer_scale, d->widescreen);
     fprintf(f, "; additions of this port; the game itself is not changed by them\n[extras]\n"
                "; the cassette's loading screen and music when the program starts\nintro = %d\n"
+               "; seconds the game's own \"LOADING\" screen (the island) stays up before each stage; fire skips it.\n"
+               "; The original showed it while the tape loaded; 0 = load at once.\nloading_seconds = %d\n"
                "; keep the table of today's top heroes between sessions (creatures_save.txt)\nsave_hiscores = %d\n"
                "; achievements (kept in creatures_achievements.txt, and in RecompLauncher when started from it).\n"
                "; Games with unlimited lives unlock none.\nachievements = %d\n",
-               d->intro, d->save_hiscores, d->achievements);
+               d->intro, d->loading_seconds, d->save_hiscores, d->achievements);
     fclose(f);
     return 0;
 }

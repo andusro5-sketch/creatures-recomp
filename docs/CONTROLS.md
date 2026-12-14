@@ -12,6 +12,7 @@
 | Widescreen on / off | | F9 |
 | SID 6581 / 8580 | | F10 |
 | Music in the levels on / off (on a "get ready" screen) | Right / left | Right / left |
+| Skip the "LOADING" screen (island map) | Fire | Fire |
 | Problem report (saves the machine state) | | F12 |
 
 Music: the original starts every stage with its music off (the note icon on the "get ready" screen says OFF), and
